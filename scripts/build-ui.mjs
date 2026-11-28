@@ -1,6 +1,11 @@
 import { build } from 'esbuild';
 await build({entryPoints:['src/ui.js','src/character3d.js','src/room-qr.js'],bundle:true,minify:true,format:'esm',outdir:'public/generated',assetNames:'fonts/[name]-[hash]',loader:{'.woff2':'file','.woff':'file'},target:['es2020'],logLevel:'info'});
 
+import {resolve} from 'node:path';
+const compatBanner="if(typeof Object.hasOwn!=='function')Object.defineProperty(Object,'hasOwn',{configurable:true,writable:true,value:function(o,k){return Object.prototype.hasOwnProperty.call(o,k)}});";
+// Dedicated TV entry: a new URL avoids older service workers' cached app and dependency graph.
+await build({entryPoints:['public/app.js'],bundle:true,minify:true,format:'esm',outfile:'public/generated/cast-app-v6.js',target:['es2020'],banner:{js:compatBanner},plugins:[{name:'public-root-imports',setup(b){b.onResolve({filter:/^\/.*\.js$/},args=>({path:resolve('public',args.path.slice(1))}));}}],logLevel:'info'});
+
 // Some build environments install optional native dependencies differently (Bun vs npm).
 // Keep the PWA installable even when the native image converter cannot load.
 import {writeFile} from 'node:fs/promises';
