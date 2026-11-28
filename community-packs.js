@@ -3575,9 +3575,24 @@ const cristinaPack={
       ],
       "correct": 1,
       "seconds": 25
+    },
+    {
+      "id": "cumple-cristina-10",
+      "category": "Cumple de Cristina",
+      "mode": "choice",
+      "difficulty": "Media",
+      "prompt": "¿De qué raza era el perro que mordió a Cristina cuando tenía 6 años?",
+      "options": [
+        "Pastor alemán",
+        "Dóberman",
+        "Rottweiler",
+        "Bóxer"
+      ],
+      "correct": 2,
+      "seconds": 25
     }
   ],
-  "updated": 1795881397107
+  "updated": 1795881422773
 };
 const entries=[{id:"6d656d657332303236313131",title:"Memes e Internet",description:"Memes clásicos, cultura de Internet y tendencias de 2026.",art:"memes",questions},...themes,...nostalgiaPacks,cristinaPack];
 const keys={'6d656d657332303236313131':'memes','706f6b656d6f6e3030303031':'pokemon','646967696d6f6e3030303031':'digimon','766f6c6579626f6c30303031':'volley','656c656374726f6e69636131':'electro','6368616d70696f6e73303031':'champions'};
