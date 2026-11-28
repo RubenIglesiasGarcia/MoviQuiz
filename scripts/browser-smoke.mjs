@@ -5,13 +5,13 @@ for(let i=0;i<80;i++){try{if((await fetch(base+'/api/config')).ok)break;}catch{}
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 const errors=[];
 async function request(path,token,data){const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});const result=await res.json();assert.ok(res.ok,JSON.stringify(result));return result;}
-async function page(token,viewport){const ctx=await browser.newContext({viewport,serviceWorkers:'block',reducedMotion:'reduce'});await ctx.addInitScript(t=>{if(t)localStorage.setItem('mq.token',t);localStorage.setItem('mq.voice','off');localStorage.setItem('mq.graphics','low');},token);await ctx.route('**/www.gstatic.com/**',r=>r.abort());await ctx.route('**/accounts.google.com/**',r=>r.abort());const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));return p;}
+async function page(token,viewport){const ctx=await browser.newContext({viewport,serviceWorkers:'block',reducedMotion:'reduce'});await ctx.addInitScript(t=>{delete Object.hasOwn;if(t)localStorage.setItem('mq.token',t);localStorage.setItem('mq.voice','off');localStorage.setItem('mq.graphics','low');},token);await ctx.route('**/www.gstatic.com/**',r=>r.abort());await ctx.route('**/accounts.google.com/**',r=>r.abort());const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));return p;}
 try{
  const a=await request('/api/guest',null,{name:'Browser Host'}),b=await request('/api/guest',null,{name:'Browser Player'});
  const host=await page(a.token,{width:1280,height:720}),player=await page(b.token,{width:390,height:844}),tv=await page(null,{width:1280,height:720});
 
  await player.goto(base);await player.locator('#create').waitFor({state:'visible',timeout:20000});
- await player.evaluate(()=>document.fonts.ready);
+ await player.evaluate(()=>document.fonts.ready);assert.equal(await player.evaluate(()=>typeof Object.hasOwn==='function'&&Object.hasOwn({ok:1},'ok')&&!Object.hasOwn({},'toString')),true);
  for(const [width,height] of [[320,568],[360,640],[390,844],[430,932],[768,1024]]){
    await player.setViewportSize({width,height});
    const layout=await player.evaluate(()=>{
