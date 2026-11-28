@@ -3500,9 +3500,84 @@ const cristinaPack={
       ],
       "correct": 2,
       "seconds": 25
+    },
+    {
+      "id": "cumple-cristina-5",
+      "category": "Cumple de Cristina",
+      "mode": "choice",
+      "difficulty": "Media",
+      "prompt": "¿Cómo se llamaba el colegio al que iba Cristina?",
+      "options": [
+        "Vicente Aleixandre",
+        "Fray Pedro de Aguado",
+        "Pedro López de Lerena",
+        "Doña Leonor del Álamo"
+      ],
+      "correct": 1,
+      "seconds": 25
+    },
+    {
+      "id": "cumple-cristina-6",
+      "category": "Cumple de Cristina",
+      "mode": "choice",
+      "difficulty": "Media",
+      "prompt": "¿Qué hacía una profesora de Cristina cuando no paraba quieta en clase?",
+      "options": [
+        "La mandaba a dar una vuelta por el patio",
+        "Le hacía sentarse al lado de su mesa",
+        "Le ponía un reloj de arena para que se quedara quieta",
+        "Le pitaba con un silbato"
+      ],
+      "correct": 3,
+      "seconds": 25
+    },
+    {
+      "id": "cumple-cristina-7",
+      "category": "Cumple de Cristina",
+      "mode": "choice",
+      "difficulty": "Media",
+      "prompt": "¿En qué instituto estudió Cristina?",
+      "options": [
+        "Villa de Valdemoro",
+        "Maestro Matías Bravo",
+        "Avalón",
+        "Neil Armstrong"
+      ],
+      "correct": 0,
+      "seconds": 25
+    },
+    {
+      "id": "cumple-cristina-8",
+      "category": "Cumple de Cristina",
+      "mode": "choice",
+      "difficulty": "Media",
+      "prompt": "¿En qué año fue Cristina dama de las fiestas de Valdemoro?",
+      "options": [
+        "2010",
+        "2011",
+        "2012",
+        "2013"
+      ],
+      "correct": 2,
+      "seconds": 25
+    },
+    {
+      "id": "cumple-cristina-9",
+      "category": "Cumple de Cristina",
+      "mode": "choice",
+      "difficulty": "Media",
+      "prompt": "¿Con cuántos años empezó Cristina a practicar gimnasia rítmica?",
+      "options": [
+        "4 años",
+        "5 años",
+        "6 años",
+        "7 años"
+      ],
+      "correct": 1,
+      "seconds": 25
     }
   ],
-  "updated": 1795881120000
+  "updated": 1795881397107
 };
 const entries=[{id:"6d656d657332303236313131",title:"Memes e Internet",description:"Memes clásicos, cultura de Internet y tendencias de 2026.",art:"memes",questions},...themes,...nostalgiaPacks,cristinaPack];
 const keys={'6d656d657332303236313131':'memes','706f6b656d6f6e3030303031':'pokemon','646967696d6f6e3030303031':'digimon','766f6c6579626f6c30303031':'volley','656c656374726f6e69636131':'electro','6368616d70696f6e73303031':'champions'};
