@@ -4,6 +4,5 @@ test('server allocates the actual introduction text enough time without consumin
 
 test('Sonny uses the highest supported native pitch for the requested 2.35 tone',()=>{const p=sonnyVoicePlan('Miau, vamos al plató.');assert.equal(SONNY_TARGET_PITCH,2.35);assert.equal(p.pitch,2);});
 
-import {pacedIntro,POST_SPEECH_PAUSE,previewDuringIntro} from '../public/sonny-speech.js';import {begin} from '../party.js';
+import {pacedIntro,POST_SPEECH_PAUSE} from '../public/sonny-speech.js';import {begin} from '../party.js';
 test('new show reserves a quiet beat without reducing answer time',()=>{const timing=pacedIntro('Preparad los mandos.',6500);assert.equal(timing.pause,1100);assert.ok(timing.duration>=speechEstimate('Preparad los mandos.')+POST_SPEECH_PAUSE);assert.equal(pacedIntro(null,1200).duration,1600);const r={dynamicShow:true,kind:'classic',phase:'question',index:0,matchId:'test',questions:[{party:'classic',mode:'choice',seconds:25,prompt:'Pregunta'}],players:{},answers:{}};prepareRound(r,1000);assert.equal(r.introPause,1100);const start=r.deadline;begin(r,start);assert.equal(r.deadline,start+25000);assert.equal(r.partyStage,'answer');});
-test('preview is only available for ordinary non-media questions, not hidden clues',()=>{assert.ok(previewDuringIntro({party:'warmup',mode:'choice'}));assert.equal(previewDuringIntro({party:'buzzer',mode:'choice'}),false);assert.equal(previewDuringIntro({party:'wager',mode:'choice'}),false);assert.equal(previewDuringIntro({party:'classic',mode:'choice',media:{type:'image'}}),false);});

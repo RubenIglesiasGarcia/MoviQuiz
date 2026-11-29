@@ -34,9 +34,22 @@ try{
  await player.goto(base+'/?join='+code);await player.locator('.code-input').waitFor();await player.getByRole('button',{name:'Entrar en la sala',exact:true}).click();await player.locator('.lobby-qr canvas').waitFor({state:'visible'});for(const width of [320,360,390]){await player.setViewportSize({width,height:720});await player.waitForTimeout(150);const size=await player.evaluate(()=>({width:innerWidth,doc:document.documentElement.scrollWidth,qr:document.querySelector('.lobby-qr canvas').getBoundingClientRect().right}));assert.ok(size.doc<=width+3&&size.qr<=width+3,JSON.stringify(size));}await player.setViewportSize({width:390,height:844});
  const tvResponse=await tv.goto(base+'/cast-screen-v6?screen='+code+'&cast=1');assert.equal(tvResponse.status(),200);assert.match(tvResponse.headers()['cache-control']||'',/no-store/);assert.equal(await tv.locator('script[src="/generated/cast-app-v6.js"]').count(),1);await tv.locator('.lobby-qr canvas').waitFor({state:'visible'});assert.equal(await tv.evaluate(()=>typeof Object.hasOwn), 'function');
  await host.getByText('Browser Player',{exact:false}).first().waitFor({state:'visible',timeout:15000});
+ // Monitor all devices throughout the countdown, including the final quiet beat.
+ const devices=[host,player,tv];
+ for(const p of devices)await p.evaluate(prompt=>{
+   const report={seen:false,leaked:false};
+   const check=()=>{const intro=document.querySelector('.round-intro');if(!intro)return;report.seen=true;if(intro.textContent.includes(prompt)||intro.querySelector('.intro-preview'))report.leaked=true;};
+   const observer=new MutationObserver(check);observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true});const timer=setInterval(check,25);
+   window.mqIntroCheck=()=>{check();observer.disconnect();clearInterval(timer);return report;};
+ },question.prompt);
+ const startResponse=host.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/next'));
  await host.getByRole('button',{name:'Empezar concurso',exact:true}).click();
+ const startSnapshot=(await (await startResponse).json()).state;
+ assert.equal(startSnapshot.partyStage,'intro');assert.equal(startSnapshot.question.prompt,'');assert.equal(startSnapshot.question.introPreview,undefined);assert.equal(startSnapshot.question.options,undefined);
  await player.locator('#answers .option').first().waitFor({state:'visible',timeout:20000});
  await host.locator('#answers .option').first().waitFor({state:'visible',timeout:20000});
+ await tv.getByText(question.prompt,{exact:true}).waitFor({state:'visible',timeout:20000});
+ for(const p of devices)assert.deepEqual(await p.evaluate(()=>window.mqIntroCheck()),{seen:true,leaked:false});
  for(const [width,height] of [[390,844],[360,640],[844,390],[1280,720]]){await player.setViewportSize({width,height});await player.waitForTimeout(200);const layout=await player.evaluate(()=>{const rect=n=>{const b=n.getBoundingClientRect();return {top:b.top,bottom:b.bottom,left:b.left,right:b.right};};return {height:innerHeight,width:innerWidth,documentHeight:document.documentElement.scrollHeight,controls:[...document.querySelectorAll('#answers .option')].map(rect),prompt:rect(document.querySelector('#round h2'))};});assert.ok(layout.controls.length>=4,JSON.stringify(layout));assert.ok(layout.documentHeight<=height+4,JSON.stringify(layout));for(const x of [...layout.controls,layout.prompt])assert.ok(x.top>=-3&&x.bottom<=height+3&&x.left>=-3&&x.right<=width+3,JSON.stringify({width,height,x}));}
  await player.locator('#answers .option').first().click();await host.locator('#answers .option').first().click();await tv.locator('.tv-scoreboard').waitFor({state:'visible',timeout:20000});assert.deepEqual(errors,[]);console.log('PASS: mobile home (5 sizes), lobby, 2 players, browser TV, 4 viewport sizes, real answer/reveal flow.');
 }finally{await browser.close();}
