@@ -3643,10 +3643,10 @@ const cristinaPack={
       "difficulty": "Media",
       "prompt": "¿Qué bebida no puede tomar Cristina sola porque le recuerda demasiado a un cubata?",
       "options": [
-        "Fanta de limón",
+        "Fanta naranja",
         "Coca-Cola",
-        "Tónica",
-        "Kas de naranja"
+        "Fanta limón",
+        "Tónica"
       ],
       "correct": 1,
       "seconds": 25
@@ -3667,7 +3667,7 @@ const cristinaPack={
       "seconds": 25
     }
   ],
-  "updated": 1795951670711
+  "updated": 1795954909539
 };
 const entries=[{id:"6d656d657332303236313131",title:"Memes e Internet",description:"Memes clásicos, cultura de Internet y tendencias de 2026.",art:"memes",questions},...themes,...nostalgiaPacks,cristinaPack];
 const keys={'6d656d657332303236313131':'memes','706f6b656d6f6e3030303031':'pokemon','646967696d6f6e3030303031':'digimon','766f6c6579626f6c30303031':'volley','656c656374726f6e69636131':'electro','6368616d70696f6e73303031':'champions'};
