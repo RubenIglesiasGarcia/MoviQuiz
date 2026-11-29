@@ -3491,7 +3491,7 @@ const cristinaPack={
       "category": "Cumple de Cristina",
       "mode": "choice",
       "difficulty": "Media",
-      "prompt": "¿Cuál era el Teletubbie favorito de Cristian?",
+      "prompt": "¿Cuál era el Teletubbie favorito de Cristina?",
       "options": [
         "Dipsy",
         "Tinky Winky",
