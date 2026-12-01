@@ -15,7 +15,7 @@ export function motionSample(e,previous=null,angle=0){
  const radians=(Number.isFinite(angle)?angle:0)*Math.PI/180;
  const horizontal=x*Math.cos(radians)-y*Math.sin(radians);
  const rotation=Math.hypot(...[r.alpha,r.beta,r.gamma].map(n=>Number.isFinite(n)?n:0));const twist=Number.isFinite(r.alpha)?r.alpha:0;const vertical=x*Math.sin(radians)+y*Math.cos(radians);const gx=gravity&&Number.isFinite(a.x)?gravity.x-a.x:null,gy=gravity&&Number.isFinite(a.y)?gravity.y-a.y:null,gz=gravity&&Number.isFinite(a.z)?gravity.z-a.z:null;const norm=Math.hypot(gx??0,gy??0,gz??0);const up=norm>6&&norm<14?(x*gx+y*gy+z*gz)/norm:null;
- return {sample:{mag:Math.hypot(x,y,z),rotation,horizontal,vertical,forward:z,twist,up},previous:gravity};
+ return {sample:{mag:Math.hypot(x,y,z),rotation,horizontal,vertical,forward:z,twist,up,gravityVertical:norm>6&&norm<14?(gx*Math.sin(radians)+gy*Math.cos(radians))/norm:null},previous:gravity};
 }
 function qualifies(s,threshold){return s.mag>=threshold||s.rotation>155&&s.mag>Math.max(3,threshold*.42)||s.mag>=threshold*.72&&(Math.abs(s.vertical||0)>s.mag*.55||s.rotation>75);}
 export function gesture(detector,sample,threshold,now,neutral=0,hand=1){

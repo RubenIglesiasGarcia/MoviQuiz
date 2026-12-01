@@ -28,9 +28,9 @@ export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surfa
  const out=Math.abs(bounce.x)>w||Math.abs(bounce.z)>halfLength;
  if(netFault){const end={...net,z:0};return {path:[segment(start,end,Math.max(.01,crossing),gravity*effect)],fault:'Red',duration:crossing};}
  if(out)return {path:[first],fault:'Fuera',duration:seconds};
- const impact=first.vy-first.g*seconds,up=Math.abs(impact)*s.bounce*(kind==='drop'?.36:kind==='slice'?.76:1);
+ const impact=first.vy-first.g*seconds,up=Math.max(.70,Math.abs(impact)*s.bounce*(kind==='drop'?.36:kind==='slice'?.76:1));
  const velocity=segmentVelocity(first,seconds),vx=velocity.x*s.grip*(kind==='drop'?.43:1),vz=velocity.z*s.grip*(kind==='drop'?.43:1);
- const secondBounce=Math.max(.14,2*up/gravity);
+ const secondBounce=2*up/gravity;
  const dt=Math.min(secondBounce*.60,clamp((9.5-Math.abs(bounce.z))/Math.max(3,Math.abs(vz)),.23,.56));
  const end={x:bounce.x+vx*dt,y:up*dt-gravity*dt*dt/2,z:bounce.z+vz*dt};
  const landing={x:bounce.x+vx*secondBounce,y:0,z:bounce.z+vz*secondBounce};
