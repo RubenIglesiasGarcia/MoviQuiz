@@ -52,12 +52,12 @@ export async function loadPackSelection(env,u,selection){
  if(categories===undefined)throw Error('Selección de categorías inválida.');
  const ids=[...new Set(selection.packIds)],questions=[];for(const id of ids){const built=builtinPack(id);if(built){questions.push(...built.questions);continue;}const row=await env.DB.prepare('SELECT * FROM question_packs WHERE id=?').bind(id).first();if(!visible(row,u))throw Error('Algún pack ya no está disponible.');questions.push(...unpackQuestions(row.questions).questions);}
  if((!selection.standard||categories?.length===0)&&!ids.length)throw Error('Activa al menos una categoría del banco general o añade un pack.');
- return {standard:selection.standard,categories,questions};
+ return {standard:selection.standard,categories,questions,...(selection.allQuestions===true&&(!selection.standard||categories?.length===0)&&ids.length?{allQuestions:true}:{}),...(ids.includes('6372697374696e6132303236')?{birthdayCristina:true}:{})};
 }
 
 // Only the host can access pack IDs; public snapshots carry aggregate counts only.
 export function lobbyQuestionSelection(room){if(room.questionSelection)return room.questionSelection;if(room.packSource?.questions?.length)throw Error('Esta sala es anterior al editor de categorías. Crea otra sala para cambiar los packs sin perder la selección original.');return {standard:room.packSource?.standard??true,categories:room.packSource?.categories??null,packIds:[]};}
 export function canEditLobbyQuestions(room,userId){return !!userId&&room.host===userId&&room.phase==='lobby'&&room.kind!=='arcade'&&!room.customQuestions;}
-export function canonicalQuestionSelection(selection,source){return {standard:source.standard,categories:source.categories,packIds:[...new Set(selection.packIds)]};}
+export function canonicalQuestionSelection(selection,source){return {standard:source.standard,categories:source.categories,packIds:[...new Set(selection.packIds)],...(source.allQuestions?{allQuestions:true}:{})};}
 export function defaultQuestionSelection(s){return s.standard&&s.categories===null&&!s.packIds.length;}
-export function lobbyQuestionSummary(room){const s=room.questionSelection;return {standard:s?.standard??room.packSource?.standard??true,categories:s?s.categories:room.packSource?.categories??null,packCount:s?.packIds.length??null};}
+export function lobbyQuestionSummary(room){const s=room.questionSelection;return {standard:s?.standard??room.packSource?.standard??true,categories:s?s.categories:room.packSource?.categories??null,packCount:s?.packIds.length??null,...(s?.allQuestions?{allQuestions:true}:{})};}

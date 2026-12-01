@@ -43,6 +43,11 @@ function reaction(s,previousLeader,speaker){
  return speaker==='parker'?pick(['Vamos a comprobar cómo queda la clasificación.','Todavía queda mucho por decidir.','Cada punto cuenta, no os relajéis.','Seguid el rastro, queda mucho paseo.','No perdáis de vista el premio.','A ver qué olfatea Mei en la siguiente.','El marcador va con la correa suelta.','Yo guardaría alguna galletita para la final.']):pick(['¡Bien jugado! La cosa está interesante.','¡Esto se anima! A ver qué pasa en la próxima.','¡Menuda ronda! El podio sigue abierto.','¡Guau, esto se pone interesante!','¡Tengo ganas de otra vuelta al parque!','¡Que nadie suelte la pelota!','¡A mover esas colas, que queda concurso!','¡El premio todavía no tiene dueño!']);
 }
 export function presenterMoment(s,previousLeader,awardIndex=0){
+ // The first round starts only when the contestants are ready. Keep the joke out of other packs.
+ if((s.birthdayCristina||s.packSource?.birthdayCristina)&&s.phase==='question'&&s.partyStage==='intro'&&s.index===0){
+  if(normalizePresenter(s.presenter)==='dogs')return {speaker:'parker',mood:'celebrate',text:'¡Feliz cumpleaños, Cristina! Uy, qué miedo, la pelirroja ya está vieja.',reply:{speaker:'mei',mood:'celebrate',text:'¡Felicidades, pelirroja! ¡A por los puntos y el brilli brilli!'},section:true};
+  return {mood:'celebrate',text:'¡Feliz cumpleaños, Cristina! Miau. Madre mía, cómo se nos hace vieja la pelirroja. ¡Vamos a ver quién te conoce mejor! '+presenterRule(s),section:true};
+ }
  if(normalizePresenter(s.presenter)==='sonny'){
   if(s.phase==='finished'){const a=finaleLines(s)[awardIndex];return a?{mood:'celebrate',text:a.text}:null;}
   return sonnyMoment(s,previousLeader);
