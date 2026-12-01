@@ -24,7 +24,7 @@ export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surfa
  let seconds=Math.max(kind==='serve'?.65:.68,travel*scale-power*(kind==='lob'?.18:.40)-quality*.13+(!['serve','lob','drop'].includes(kind)?loft*.14:0));
  // At good timing, arcade assistance keeps fast strokes just above the net.
  if(quality>.45&&kind!=='serve'){const f=Math.abs(start.z)/Math.max(.1,Math.abs(start.z)+Math.abs(bounce.z)),minTime=Math.sqrt(Math.max(0,2*(1.12-start.y*(1-f))/(gravity*effect*Math.max(.01,f*(1-f)))));seconds=Math.max(seconds,minTime+.035);}
- if(kind==='serve'){const f=Math.abs(start.z)/Math.max(.1,Math.abs(start.z)+Math.abs(bounce.z));seconds=Math.max(seconds,Math.sqrt(Math.max(0,2*(1.26-start.y*(1-f))/(gravity*Math.max(.01,f*(1-f)))))+.065);}
+ if(kind==='serve'){const f=Math.abs(start.z)/Math.max(.1,Math.abs(start.z)+Math.abs(bounce.z));seconds=Math.max(seconds,Math.sqrt(Math.max(0,2*(1.38-start.y*(1-f))/(gravity*Math.max(.01,f*(1-f)))))+.09);}
  const first={...segment(start,bounce,seconds,gravity*effect),drag:.24,curve:clamp(spin,-1,1)*.52};
  let lo=0,hi=seconds;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(sampleSegment(first,mid).z*from>0)lo=mid;else hi=mid;}const crossing=(lo+hi)/2,net=sampleSegment(first,crossing);
  const netFault=net.y<.92,netClip=!netFault&&net.y<1.035;

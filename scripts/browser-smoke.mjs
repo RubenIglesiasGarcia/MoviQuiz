@@ -59,16 +59,22 @@ try{
  await player.goto(base+'/?join='+sportsCode);await player.getByRole('button',{name:'Entrar en la sala',exact:true}).click();await player.locator('.code').waitFor();
  assert.equal(await host.getByRole('button',{name:'Empezar partido'}).isDisabled(),true);
  await tv.goto(base+'/sports.html?screen='+sportsCode);await tv.locator('.qr').waitFor();
- await host.locator('.person strong').filter({hasText:'Browser Player'}).first().waitFor();assert.equal(await host.getByRole('button',{name:'Empezar partido'}).isDisabled(),true);await request('/api/sports/'+sportsCode+'/ready',a.token,{ready:true});await request('/api/sports/'+sportsCode+'/ready',b.token,{ready:true});await host.getByRole('button',{name:'Empezar partido'}).click();
+ await host.locator('.person strong').filter({hasText:'Browser Player'}).first().waitFor();assert.equal(await host.getByRole('button',{name:'Empezar partido'}).isDisabled(),true);await host.bringToFront();
+ await host.getByRole('button',{name:'Activar raqueta',exact:true}).click();
+ await host.evaluate(async()=>{window.testMotion=(x=0,y=0,z=0,rotation=0)=>{const event=new Event('devicemotion');Object.defineProperties(event,{acceleration:{value:{x,y,z}},accelerationIncludingGravity:{value:{x,y:y+9.81,z}},rotationRate:{value:{alpha:rotation,beta:0,gamma:0}}});window.dispatchEvent(event);};const timer=setInterval(()=>window.testMotion(),35);await new Promise(r=>setTimeout(r,1400));clearInterval(timer);});
+ await request('/api/sports/'+sportsCode+'/ready',b.token,{ready:true});await host.getByRole('button',{name:'Empezar partido'}).click();
  await tv.locator('.court').waitFor();await host.bringToFront();
  assert.equal(await host.getByRole('button',{name:'GOLPEAR',exact:true}).count(),0);
- // Exercise real server two-gesture flow without relying on physical motion hardware in CI.
+ // Exercise real browser motion handling with synthetic sensor events, not direct hit requests.
  const snapshot=async()=> (await (await fetch(base+'/api/sports/'+sportsCode+'/state')).json()).state;
  let s=await snapshot(),ball=s.match.ball;
  await new Promise(r=>setTimeout(r,Math.max(0,ball.start-Date.now()+70)));
- const launch=await request('/api/sports/'+sportsCode+'/hit',a.token,{ball:ball.id,style:'toss',power:.3,dir:0});assert.equal(launch.ok,true);ball=launch.state.match.ball;
- await new Promise(r=>setTimeout(r,Math.max(0,ball.at-Date.now()-45)));
- const stroke=await request('/api/sports/'+sportsCode+'/hit',a.token,{ball:ball.id,style:'drive',power:.5,dir:0});assert.equal(stroke.ok,true,JSON.stringify(stroke));
+ await host.evaluate(()=>window.testMotion(0,4.2,0));
+ const waitBall=async old=>{for(let i=0;i<35;i++){const s=await snapshot();if(s.match?.ball?.id!==old&&s.match?.ball)return s;await new Promise(r=>setTimeout(r,40));}throw Error('Motion did not advance ball '+old);};
+ const launched=await waitBall(ball.id);ball=launched.match.ball;assert.equal(ball.kind,'toss');
+ await new Promise(r=>setTimeout(r,Math.max(0,ball.at-Date.now()-150)));
+ await host.evaluate(()=>window.testMotion(3.2,0,0,60));
+ const returned=await waitBall(ball.id);const stroke={ok:true,state:returned};assert.equal(returned.match.ball.kind,'serve');assert.equal(returned.match.ball.fault,null);assert.equal(returned.match.ball.letServe,false);
  assert.equal(stroke.state.match.tennis.points[0],0);assert.equal(stroke.state.match.rally,1);
  // Verify authenticated controller WebSocket, not just HTTP input.
  const grant=await request('/api/sports/'+sportsCode+'/ticket',b.token,{});const wsResult=await player.evaluate(async({url,ticket,ball})=>{return new Promise((resolve,reject)=>{const ws=new WebSocket(url.replace(/^http/,'ws')+'?ticket='+ticket);const timer=setTimeout(()=>{ws.close();reject(Error('controller websocket timeout'));},4000);ws.onopen=()=>setTimeout(()=>ws.send(JSON.stringify({type:'hit',request:'ci-return',data:{ball:ball.id,power:.45,dir:0,style:'drive'}})),Math.max(0,ball.at-Date.now()));ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='hit-result'){clearTimeout(timer);ws.close();resolve(m);}};ws.onerror=()=>{clearTimeout(timer);reject(Error('controller websocket error'));};});},{url:base+'/api/sports/'+sportsCode+'/live',ticket:grant.ticket,ball:stroke.state.match.ball});assert.equal(wsResult.ok,true,JSON.stringify(wsResult));

@@ -68,7 +68,7 @@ export function due(m){if(m.pausedAt!=null)return null;if(m.phase==='point')retu
 function hit(m,slot,input,when,now,candidate=null){
  const b=m.ball,c=candidate||b,delta=when-c.at,window=contactWindow(b,c);if(Number.isFinite(b.secondBounceAt)&&when>=b.secondBounceAt)return {ok:false,reason:'Segundo bote'};if(Math.abs(delta)>window)return {ok:false,reason:delta<0?'Demasiado pronto':'Demasiado tarde'};
  const power=clamp(Number.isFinite(input.power)?input.power:.5,0,1),dir=clamp(Number.isFinite(input.dir)?input.dir:0,-1,1),quality=clamp(1-Math.max(0,Math.abs(delta)-100)/(b.kind==='toss'?700:590),.35,1);
- const contactTime=b.kind==='toss'?clamp(when,b.at-270,b.at+270):clamp(when,Math.max(c.at-135,b.bounceAt&&!candidate?.window?b.bounceAt:c.at-135),Math.min(c.at+140,(b.secondBounceAt??Infinity)-1));const reach=assessReach(m,b,slot,contactTime);if(!reach.ok)return {ok:false,reason:'Fuera de alcance'};
+ const contactTime=b.kind==='toss'?clamp(when,b.at-tossWindowMs,b.at+tossWindowMs):clamp(when,Math.max(c.at-135,b.bounceAt&&!candidate?.window?b.bounceAt:c.at-135),Math.min(c.at+140,(b.secondBounceAt??Infinity)-1));const reach=assessReach(m,b,slot,contactTime);if(!reach.ok)return {ok:false,reason:'Fuera de alcance'};
  let kind=['topspin','slice','lob','volley','smash','drive','drop'].includes(input.style)?input.style:power<.32?'lob':'drive';
  if(candidate&&candidate!==b)kind='volley';if(b.kind==='toss')kind='serve';if(kind==='smash'&&b.kind!=='lob')kind='drive';
  const labels={topspin:'Liftado',slice:'Cortado',lob:'Globo',volley:'Volea',smash:'Remate',drive:'Derecha / revés',serve:'Saque',drop:'Dejada'};
