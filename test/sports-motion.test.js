@@ -12,3 +12,5 @@ test('calibrated gravity projection helps tilted racket interpret upward motion'
 
 test('small toss works in upright, sideways and flat grips but not idle noise',()=>{for(const sample of [{mag:3.2,vertical:-3.2},{mag:3.2,forward:3.2},{mag:3.2,horizontal:3.2}])assert.equal(detectToss({},sample,8,100,.2).style,'toss');assert.equal(detectToss({},{mag:.4,rotation:0},8,100,.2),null);});
 test('racket orientation is relative to calibration and wraps compass angles',()=>{const p=racketPose({alpha:5,beta:30,gamma:15},{alpha:355,beta:0,gamma:0},0,-1);assert.ok(p.pitch>.5);assert.ok(p.yaw>0&&p.yaw<.2);assert.equal(p.hand,-1);assert.equal(racketPose({alpha:null},{}),null);});
+
+test('gentle and rotation-heavy gestures are detected without a large acceleration',()=>{const threshold=sensitivityThreshold(0);assert.ok(gesture({}, {mag:5.2,rotation:40,horizontal:4},threshold,100));assert.ok(gesture({}, {mag:1,rotation:200,horizontal:0,twist:170},threshold,100));});

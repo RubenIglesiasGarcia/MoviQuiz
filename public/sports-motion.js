@@ -1,15 +1,15 @@
 // Pure motion detector: one gesture per acceleration peak, with a quiet release.
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function sensitivityThreshold(neutral,level='normal'){
- const floor=level==='high'?5:level==='low'?11:8;
- return clamp(Math.max(floor,(Number.isFinite(neutral)?neutral:0)*3+4),floor,24);
+ const floor=level==='high'?3.5:level==='low'?8:5;
+ return clamp(Math.max(floor,(Number.isFinite(neutral)?neutral:0)*2.5+2.5),floor,24);
 }
 export function motionSample(e,previous=null,angle=0){
  const a=e.acceleration||{},g=e.accelerationIncludingGravity||{},r=e.rotationRate||{};
  const gravity=[g.x,g.y,g.z].every(Number.isFinite)?{x:g.x,y:g.y,z:g.z}:null;
  let x=a.x,y=a.y,z=a.z;
  if(![x,y,z].every(Number.isFinite)){
-  if(!gravity||!previous)return {sample:null,previous:gravity};
+  if(!gravity||!previous){const rotation=Math.hypot(...[r.alpha,r.beta,r.gamma].map(n=>Number.isFinite(n)?n:0));if(rotation>0)return {sample:{mag:0,rotation,horizontal:0,vertical:0,forward:0,twist:r.alpha||0,up:null},previous:gravity};return {sample:null,previous:gravity};}
   x=gravity.x-previous.x;y=gravity.y-previous.y;z=gravity.z-previous.z;
  }
  const radians=(Number.isFinite(angle)?angle:0)*Math.PI/180;
@@ -17,19 +17,19 @@ export function motionSample(e,previous=null,angle=0){
  const rotation=Math.hypot(...[r.alpha,r.beta,r.gamma].map(n=>Number.isFinite(n)?n:0));const twist=Number.isFinite(r.alpha)?r.alpha:0;const vertical=x*Math.sin(radians)+y*Math.cos(radians);const gx=gravity&&Number.isFinite(a.x)?gravity.x-a.x:null,gy=gravity&&Number.isFinite(a.y)?gravity.y-a.y:null,gz=gravity&&Number.isFinite(a.z)?gravity.z-a.z:null;const norm=Math.hypot(gx??0,gy??0,gz??0);const up=norm>6&&norm<14?(x*gx+y*gy+z*gz)/norm:null;
  return {sample:{mag:Math.hypot(x,y,z),rotation,horizontal,vertical,forward:z,twist,up,gravityVertical:norm>6&&norm<14?(gx*Math.sin(radians)+gy*Math.cos(radians))/norm:null},previous:gravity};
 }
-function qualifies(s,threshold){return s.mag>=threshold||s.rotation>155&&s.mag>Math.max(3,threshold*.42)||s.mag>=threshold*.72&&(Math.abs(s.vertical||0)>s.mag*.55||s.rotation>75);}
+function qualifies(s,threshold){return s.mag>=threshold||s.rotation>105&&s.mag>Math.max(1.7,threshold*.30)||s.rotation>185||s.mag>=threshold*.62&&(Math.abs(s.vertical||0)>s.mag*.50||s.rotation>55);}
 export function gesture(detector,sample,threshold,now,neutral=0,hand=1){
  const {mag,rotation,horizontal}=sample;
  if(detector.latched){
-  if(mag<threshold*.55&&rotation<95){detector.quietSince??=now;if(now-detector.quietSince>=85)detector.latched=false;}
+  if(mag<threshold*.67&&rotation<115){detector.quietSince??=now;if(now-detector.quietSince>=45)detector.latched=false;}
   else detector.quietSince=null;
   return null;
  }
  if(!qualifies(sample,threshold))return null;
  detector.latched=true;detector.quietSince=null;
- if(now-(detector.last??-Infinity)<220)return null;
+ if(now-(detector.last??-Infinity)<155)return null;
  detector.last=now;
- const vertical=Number.isFinite(sample.vertical)?sample.vertical:0;const physicalUp=Number.isFinite(sample.up)&&Number.isFinite(detector.upSign)?sample.up*detector.upSign:vertical;return {power:clamp((mag-neutral)/27+rotation/2200,.10,1),dir:clamp(horizontal/Math.max(4,mag*.74),-1,1),stroke:horizontal*hand<0?'backhand':'forehand',vertical:clamp((vertical*.55+physicalUp*.45)/Math.max(4,mag),-1,1),forward:clamp((sample.forward||0)/Math.max(4,mag),-1,1),twist:clamp((sample.twist||0)/300,-1,1)};
+ const direction=Math.abs(horizontal||0)>.8?horizontal:clamp((sample.twist||0)/55,-threshold,threshold);const vertical=Number.isFinite(sample.vertical)?sample.vertical:0;const physicalUp=Number.isFinite(sample.up)&&Number.isFinite(detector.upSign)?sample.up*detector.upSign:vertical;return {power:clamp((mag-neutral)/19+rotation/1200,.10,1),dir:clamp(direction/Math.max(3,mag*.74),-1,1),stroke:direction*hand<0?'backhand':'forehand',vertical:clamp((vertical*.55+physicalUp*.45)/Math.max(4,mag),-1,1),forward:clamp((sample.forward||0)/Math.max(4,mag),-1,1),twist:clamp((sample.twist||0)/300,-1,1)};
 }
 
 // Capture a short acceleration peak instead of using the first threshold crossing.
