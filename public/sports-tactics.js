@@ -1,3 +1,4 @@
+import {gamesToWin} from './sports-score.js';
 // Bounded shot telemetry and opponent modelling; no extra per-frame state writes.
 import {clamp,segmentVelocity} from './sports-physics.js';
 export const rivals=[{name:'Álex · Ataque',style:'aggressive',avatar:{look:'classic',shirt:'red',personality:'competitive'}},{name:'Vega · Muro',style:'defensive',avatar:{look:'classic',shirt:'blue',personality:'calm'}},{name:'Nico · Estratega',style:'tactical',avatar:{look:'classic',shirt:'green',personality:'balanced'}},{name:'Noa · Red',style:'net',avatar:{look:'classic',shirt:'violet',personality:'energetic'}}];
@@ -43,4 +44,4 @@ export function trainingSuccess(drill,stroke,ball,target){
  if(drill==='variety')return stroke.kind===['drive','topspin','slice','lob','drop','volley'][Math.max(0,target)%6];
  return true;
 }
-export function matchPressure(score){if(!score||score.finished)return '';const [a,b]=score.points,side=a>b?0:b>a?1:-1;if(side<0)return a>=3&&!score.tieBreak?'IGUALES':'';const p=score.points[side],o=score.points[1-side],g=score.games[side];if(score.tieBreak)return p>=6&&p-o>=1?'BOLA DE PARTIDO':'';if(p>=3&&p-o>=1)return score.goal===1||g+1>=score.goal&&g+1-score.games[1-side]>=2?'BOLA DE PARTIDO':score.server!==side?'BOLA DE BREAK':'BOLA DE JUEGO';return '';}
+export function matchPressure(score){if(!score||score.finished)return '';const [a,b]=score.points,side=a>b?0:b>a?1:-1;if(side<0)return a>=3&&!score.tieBreak?'IGUALES':'';const p=score.points[side],o=score.points[1-side],g=score.games[side];if(score.tieBreak)return p>=6&&p-o>=1?'BOLA DE PARTIDO':'';if(p>=3&&p-o>=1)return g+1>=(score.target??gamesToWin(score.goal))?'BOLA DE PARTIDO':score.server!==side?'BOLA DE BREAK':'BOLA DE JUEGO';return '';}

@@ -2,8 +2,8 @@
 import {clamp} from './sports-physics.js';
 const finite=(v,f=0)=>Number.isFinite(v)?v:f;
 // Wide contact acceptance is separate from the smaller, skill-based sweet spot.
-export function timingQuality(delta,serve=false,volley=false){
- const sweet=serve?125:volley?70:105,falloff=serve?600:volley?220:440;
+export function timingQuality(delta,serve=false,volley=false,pace=1){
+ const factor=pace*(serve?1:1.10),sweet=(serve?125:volley?70:105)/factor,falloff=(serve?600:volley?220:440)/factor;
  return clamp(1-Math.pow(Math.max(0,Math.abs(delta)-sweet)/falloff,1.15),.14,1);
 }
 export function timingLabel(delta,quality){return quality>=.88?'Perfecto':quality>=.64?'Buen golpe':delta<0?'Temprano':'Tarde';}

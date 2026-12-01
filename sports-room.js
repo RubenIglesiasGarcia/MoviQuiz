@@ -1,3 +1,4 @@
+import {matchLength} from './public/sports-score.js';
 import {createTournament,recordTournament} from './public/sports-competition.js';
 import {emptyProfile,recordResult,arenaUnlock} from './public/sports-profile.js';
 import {DurableObject} from 'cloudflare:workers';
@@ -12,7 +13,7 @@ export class SportsRoom extends DurableObject {
  async schedule(r){const deadline=r.match?due(r.match):null;await this.ctx.storage.setAlarm(Math.min(r.expires,Number.isFinite(deadline)?Math.max(Date.now()+15,deadline):r.expires));}
  async store(r,excluded=null){if(r.tournament&&r.match?.phase==='finished')recordTournament(r.tournament,r.match);r.version++;r.expires=Date.now()+7200000;await this.ctx.storage.put('sports',r);await this.schedule(r);const msg=JSON.stringify(this.snapshot(r,excluded));for(const ws of this.ctx.getWebSockets())if(ws!==excluded)try{ws.send(msg);}catch{}await this.recordProfiles(r);}
  async fetch(req){return this.ctx.blockConcurrencyWhile(async()=>{const url=new URL(req.url),p=url.pathname;if(p==='/profile-read')return json({profile:await this.ctx.storage.get('profile')||emptyProfile()});if(p==='/profile-record'){const event=await req.json(),profile=recordResult(await this.ctx.storage.get('profile')||emptyProfile(),event);await this.ctx.storage.put('profile',profile);return json({profile});}let r=await this.ctx.storage.get('sports');
- if(p==='/create'){if(r&&r.expires>Date.now())return error('Código ocupado',409);const {u,code,data}=await req.json();if(!u)return error('Identifícate',401);const id=crypto.randomUUID(),players=[{id,name:u.name,avatar:u.avatar,ready:false}],settings=normalizeSettings({...data,arena:'day',format:data.goal===0?'singles':data.format});r={code,host:id,users:{[id]:u.id},players,settings,lineup:defaultLineup(players,settings.format),goal:[0,1,3,6].includes(data.goal)?data.goal:3,match:null,version:0};await this.store(r);return json({state:this.snapshot(r),playerId:id});}
+ if(p==='/create'){if(r&&r.expires>Date.now())return error('Código ocupado',409);const {u,code,data}=await req.json();if(!u)return error('Identifícate',401);const id=crypto.randomUUID(),players=[{id,name:u.name,avatar:u.avatar,ready:false}],settings=normalizeSettings({...data,arena:'day',format:data.goal===0?'singles':data.format});r={code,host:id,users:{[id]:u.id},players,settings,lineup:defaultLineup(players,settings.format),goal:data.goal===0?0:matchLength(data.goal),match:null,version:0};await this.store(r);return json({state:this.snapshot(r),playerId:id});}
  if(!r||r.expires<=Date.now())return error('Sala no encontrada',404);
  // Upgrade experimental rooms from the previous engine without affecting quiz rooms.
  if(r.match&&!r.match.tennis){r.match=null;await this.store(r);}if(![0,1,3,6].includes(r.goal))r.goal=3;

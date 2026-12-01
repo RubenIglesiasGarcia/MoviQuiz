@@ -14,6 +14,9 @@ export function sampleBall(ball,now){
 // Arcade serve: slower gravity gives the player time to see the toss and swing.
 export const tossPeakMs=1250,tossWindowMs=950,tossDurationMs=2450;
 export function toss(x,z){return [segment({x,y:1.15,z},{x,y:1.60,z},tossDurationMs/1000,3.0)];}
+// Speed up the simulation clock without changing net clearance or landing geometry.
+export function tennisPace(difficulty){return ({'Muy fácil':1,'Fácil':1.06,'Normal':1.15,'Difícil':1.24,'Experto':1.32})[difficulty]||1.15;}
+export function paceTrajectory(t,pace=1){if(pace===1)return t;const result={...t,path:t.path.map(s=>({...s,seconds:s.seconds/pace,vy:s.vy*pace,g:s.g*pace*pace,drag:(s.drag||0)*pace}))};for(const k of ['duration','bounceAt','netAt','secondBounce'])if(Number.isFinite(t[k]))result[k]=t[k]/pace;return result;}
 export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surface='hard',doubles=false,contact=null,spin=0,depth=.5,loft=0,fastServe=false,serveStyle=null}){
  const s=surfaces[surface]||surfaces.hard,w=doubles?doublesWidth:singlesWidth;
  const kick=kind==='serve'&&serveStyle==='kick',slice=kind==='slice'||kind==='serve'&&serveStyle==='slice',top=kind==='topspin'||kick;
