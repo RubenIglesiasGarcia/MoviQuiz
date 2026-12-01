@@ -14,8 +14,8 @@ export function classifySwing(gesture,ball){
  else if(ball?.kind==='toss')style='drive';
  else if((loft<-.43||finite(gesture.wristPitch)<-.65)&&ball?.kind==='lob'&&power>.48)style='smash';
  else if(loft>.50&&power<.64)style='lob';
- else if(loft<-.24||finite(gesture.wristPitch)<-.48)style='slice';
- else if(loft>.26||finite(gesture.wristPitch)>.48||Math.abs(twist)>.72&&power>.48)style='topspin';
+ else if(loft<-.24||finite(gesture.wristPitch)<-.48&&(!gesture.natural||loft<-.09))style='slice';
+ else if(loft>.26||finite(gesture.wristPitch)>.48&&(!gesture.natural||loft>.09)||!gesture.natural&&Math.abs(twist)>.72&&power>.48)style='topspin';
  else if(power<.40&&Math.abs(loft)<.22&&forward<.30)style='drop';
  else if(power<.46&&forward>.35)style='volley';
  return {style,power,dir,loft,spin:clamp(twist*.85+dir*(style==='slice'?-.46:style==='topspin'?.46:.12),-1,1),depth:clamp(.24+power*.65+forward*.12,0,1)};

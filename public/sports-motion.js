@@ -38,7 +38,7 @@ export function gesture(detector,sample,threshold,now,neutral=0,hand=1){
  detector.latched=true;detector.quietSince=null;
  if(now-(detector.last??-Infinity)<155)return null;
  detector.last=now;
- const direction=Math.abs(horizontal||0)>.8?horizontal:clamp((sample.twist||0)/55,-threshold,threshold);const vertical=Number.isFinite(sample.vertical)?sample.vertical:0;const physicalUp=Number.isFinite(sample.up)&&Number.isFinite(detector.upSign)?sample.up*detector.upSign:vertical;return {power:clamp((mag-neutral)/19+rotation/1200,.10,1),dir:clamp(direction/Math.max(3,mag*.74),-1,1),stroke:direction*hand<0?'backhand':'forehand',vertical:clamp((sample.natural?vertical:vertical*.55+physicalUp*.45)/Math.max(4,mag),-1,1),forward:clamp((sample.forward||0)/Math.max(4,mag),-1,1),twist:clamp((sample.twist||0)/210,-1,1),wristPitch:clamp((sample.wristPitch||0)/230,-1,1)};
+ const direction=Math.abs(horizontal||0)>.8?horizontal:clamp((sample.twist||0)/55,-threshold,threshold);const vertical=Number.isFinite(sample.vertical)?sample.vertical:0;const physicalUp=Number.isFinite(sample.up)&&Number.isFinite(detector.upSign)?sample.up*detector.upSign:vertical;return {natural:sample.natural===true,power:clamp((mag-neutral)/19+rotation/1200,.10,1),dir:clamp(direction/Math.max(3,mag*.74),-1,1),stroke:direction*hand<0?'backhand':'forehand',vertical:clamp((sample.natural?vertical:vertical*.55+physicalUp*.45)/Math.max(4,mag),-1,1),forward:clamp((sample.forward||0)/Math.max(4,mag),-1,1),twist:clamp((sample.twist||0)/210,-1,1),wristPitch:clamp((sample.wristPitch||0)/230,-1,1)};
 }
 
 // Capture a short acceleration peak instead of using the first threshold crossing.
