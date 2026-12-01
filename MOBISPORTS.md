@@ -27,3 +27,5 @@ Browser regression checks the first actual Three.js rendered frame and Rapier in
 Expanded gesture mapping: weighted 3-axis acceleration and rotation, direction/loft/depth/spin profiles, timing-dependent energy and placement, drop shots, higher lobs, diagonal service-box targeting and a high-energy fast serve with a distinct trail. Physical motion calibration still requires device testing.
 
 Calibration records the gravity-axis sign when the controller is held sufficiently upright, assisting vertical gestures even when tilted. CPU rejected contacts now fall back to a missed return instead of repeatedly scheduling the same alarm.
+
+Authoritative time-based player movement, limited speed and reach, mild rally fatigue, emergency stretches, CPU play styles, line tolerance and highlight capture. Plans are generated on strokes rather than writing 60 updates per second to storage.

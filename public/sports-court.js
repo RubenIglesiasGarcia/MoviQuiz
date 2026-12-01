@@ -24,12 +24,12 @@ export function courtTarget(slot,match,ball,now){
  const bias=ball?.contact?clamp(ball.contact.x*.38,-1.7,1.7):0;
  return {x:front?bias-1.0:doubles?bias+1.1:bias,z:side*(front?netPlayerZ:baselineZ),active:false};
 }
-export function cpuAim(ball,match,level,n){
+export function cpuAim(ball,match,level,n,slot=ball.slot){
  const from=ball.contact?.x??0,side=ball.to,opponents=match.teams[1-ball.team],last=match.last;
  const cover=last?.team===1-ball.team?(last.contact?.x??0):0;
  const open=opponents.length===2?(cover>0?-1:1):(cover>0?-1:1);
  const precision=[.35,.48,.60,.77,.91][level]??.6;
  const direction=level<2?(n-.5)*1.45:open*precision*(n>.18?1:-.55);
  const style=level>=3&&Math.abs(from)>2.6?'slice':n>.85?'lob':n<.2?'slice':'topspin';
- return {power:.38+level*.11,dir:-direction,style,depth:level>=2?.82:.48,spin:(n-.5)*precision};
+ const personality=match.slots[slot]?.cpuStyle;return {power:clamp(.38+level*.11+(personality==='aggressive'?.12:personality==='defensive'?-.12:0),.2,1),dir:-direction,style:personality==='tactical'&&n<.30?'drop':personality==='defensive'&&n>.55?'lob':personality==='aggressive'&&n>.3?'drive':style,depth:personality==='aggressive'?.93:level>=2?.82:.48,spin:(n-.5)*precision};
 }

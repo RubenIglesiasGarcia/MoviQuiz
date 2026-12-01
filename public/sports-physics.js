@@ -25,7 +25,7 @@ export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surfa
  const first={...segment(start,bounce,seconds,gravity*effect),drag:.24,curve:clamp(spin,-1,1)*.52};
  let lo=0,hi=seconds;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(sampleSegment(first,mid).z*from>0)lo=mid;else hi=mid;}const crossing=(lo+hi)/2,net=sampleSegment(first,crossing);
  const netFault=net.y<.92;
- const out=Math.abs(bounce.x)>w||Math.abs(bounce.z)>halfLength;
+ const edge=kind==='serve'?singlesWidth:w,limit=kind==='serve'?6.4:halfLength,margin=.033;const out=Math.abs(bounce.x)>edge+margin||Math.abs(bounce.z)>limit+margin;const line=!out&&(Math.abs(Math.abs(bounce.x)-edge)<.10||Math.abs(Math.abs(bounce.z)-limit)<.10);
  if(netFault){const end={...net,z:0};return {path:[segment(start,end,Math.max(.01,crossing),gravity*effect)],fault:'Red',duration:crossing};}
  if(out)return {path:[first],fault:'Fuera',duration:seconds};
  const impact=first.vy-first.g*seconds,up=Math.max(.70,Math.abs(impact)*s.bounce*(kind==='drop'?.36:kind==='slice'?.76:1));
@@ -34,7 +34,7 @@ export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surfa
  const dt=Math.min(secondBounce*.60,clamp((9.5-Math.abs(bounce.z))/Math.max(3,Math.abs(vz)),.23,.56));
  const end={x:bounce.x+vx*dt,y:up*dt-gravity*dt*dt/2,z:bounce.z+vz*dt};
  const landing={x:bounce.x+vx*secondBounce,y:0,z:bounce.z+vz*secondBounce};
- return {path:[first,segment(bounce,end,dt),segment(end,landing,secondBounce-dt)],duration:seconds+dt,secondBounce:seconds+secondBounce,fault:null};
+ return {path:[first,segment(bounce,end,dt),segment(end,landing,secondBounce-dt)],duration:seconds+dt,secondBounce:seconds+secondBounce,line,fault:null};
 }
 
 // Render a small buffered view of server-stamped flight segments. If a packet is
