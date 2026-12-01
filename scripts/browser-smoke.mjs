@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=process.env.MQ_BASE_URL||'http://127.0.0.1:8787';
 for(let i=0;i<80;i++){try{if((await fetch(base+'/api/config')).ok)break;}catch{}if(i===79)throw Error('Local Worker did not start');await new Promise(r=>setTimeout(r,500));}
-const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
 const errors=[];
 async function request(path,token,data){const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});const result=await res.json();assert.ok(res.ok,JSON.stringify(result));return result;}
 async function page(token,viewport){const ctx=await browser.newContext({viewport,serviceWorkers:'block',reducedMotion:'reduce'});await ctx.addInitScript(t=>{delete Object.hasOwn;if(t)localStorage.setItem('mq.token',t);localStorage.setItem('mq.voice','off');localStorage.setItem('mq.graphics','low');},token);await ctx.route('**/www.gstatic.com/**',r=>r.abort());await ctx.route('**/accounts.google.com/**',r=>r.abort());const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));return p;}
@@ -59,10 +59,10 @@ try{
  await player.goto(base+'/?join='+sportsCode);await player.getByRole('button',{name:'Entrar en la sala',exact:true}).click();await player.locator('.code').waitFor();
  await tv.goto(base+'/sports.html?screen='+sportsCode);await tv.locator('.qr').waitFor();
  await host.getByText('Browser Player',{exact:true}).waitFor();await host.getByRole('button',{name:'Empezar partido'}).click();
- await tv.locator('.court').waitFor();await host.locator('.hit.good').waitFor({timeout:10000});
+ await tv.locator('.court').waitFor();await host.bringToFront();await host.locator('.hit.good').waitFor({timeout:10000});
  const hitResponse=host.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/hit'));
  await host.locator('.hit').click();assert.equal((await (await hitResponse).json()).ok,true);
- await player.locator('.hit.good').waitFor({timeout:10000});assert.deepEqual(errors,[]);
+ await player.bringToFront();await player.locator('.hit[data-turn="true"]').waitFor({timeout:10000});assert.deepEqual(errors,[]);
  console.log('PASS: sports create, join, TV and timed hit.');
  console.log('PASS: mobile home (5 sizes), lobby, 2 players, browser TV, 4 viewport sizes, real answer/reveal flow.');
 }finally{await browser.close();}
