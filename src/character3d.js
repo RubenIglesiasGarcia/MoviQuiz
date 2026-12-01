@@ -169,4 +169,4 @@ export function syncCoinStage(host,state,clockOffset,focusId){
 }
 
 // Sports uses the same avatar factory, photo mask, species, clothes and hats as the contest.
-export function createSportsAvatar(avatar={}){return createAvatar(avatar,true);
+export function createSportsAvatar(avatar={}){return createAvatar(avatar,true);}
