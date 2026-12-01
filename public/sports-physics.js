@@ -1,5 +1,6 @@
 // Deterministic ballistic segments in metres and seconds, shared by server and TV.
 export const gravity=9.81, halfLength=11.885, singlesWidth=4.115, doublesWidth=5.485;
+export const serveZ=halfLength+.55;
 export const surfaces={hard:{label:'Pista dura',bounce:.76,grip:.84,color:0x387da1},clay:{label:'Tierra batida',bounce:.81,grip:.72,color:0xc46b45},grass:{label:'Hierba',bounce:.60,grip:.91,color:0x4c8a55}};
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function segment(a,b,seconds,g=gravity){return {a,b,seconds,g,vy:(b.y-a.y+g*seconds*seconds/2)/seconds};}
@@ -25,7 +26,7 @@ export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surfa
  const first={...segment(start,bounce,seconds,gravity*effect),drag:.24,curve:clamp(spin,-1,1)*.52};
  let lo=0,hi=seconds;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(sampleSegment(first,mid).z*from>0)lo=mid;else hi=mid;}const crossing=(lo+hi)/2,net=sampleSegment(first,crossing);
  const netFault=net.y<.92,netClip=!netFault&&net.y<1.035;
- const edge=kind==='serve'?singlesWidth:w,limit=kind==='serve'?6.4:halfLength,margin=.033;const out=Math.abs(bounce.x)>edge+margin||Math.abs(bounce.z)>limit+margin;const line=!out&&(Math.abs(Math.abs(bounce.x)-edge)<.10||Math.abs(Math.abs(bounce.z)-limit)<.10);
+ const edge=kind==='serve'?singlesWidth:w,limit=kind==='serve'?6.4:halfLength,margin=.033;const wrongBox=kind==='serve'&&(bounce.x*start.x>margin||bounce.z*to<0);const out=wrongBox||Math.abs(bounce.x)>edge+margin||Math.abs(bounce.z)>limit+margin;const line=!out&&(Math.abs(Math.abs(bounce.x)-edge)<.10||Math.abs(Math.abs(bounce.z)-limit)<.10);
  if(netFault){const end={...net,z:0};return {path:[segment(start,end,Math.max(.01,crossing),gravity*effect)],fault:'Red',duration:crossing};}
  if(out)return {path:[first],fault:'Fuera',duration:seconds};
  let air=[first],airTime=seconds,lastAir=first;if(netClip){const end={...net,z:0},before=segment(start,end,Math.max(.01,crossing),gravity*effect);const after=segment(end,bounce,Math.max(.10,(seconds-crossing)*1.20),gravity*effect);air=[before,after];airTime=before.seconds+after.seconds;lastAir=after;}

@@ -2,7 +2,7 @@ import {setPlans,assessReach} from './public/sports-locomotion.js';
 import {shotProfile} from './public/sports-shot.js';
 import {volleyContact,selectContact,cpuAim} from './public/sports-court.js';
 import {newScore,awardPoint} from './public/sports-score.js';
-import {clamp,trajectory,toss,sampleBall,segmentVelocity,surfaces,singlesWidth,doublesWidth} from './public/sports-physics.js';
+import {clamp,trajectory,toss,sampleBall,segmentVelocity,surfaces,singlesWidth,doublesWidth,serveZ} from './public/sports-physics.js';
 export {clamp};
 export const windowMs=310,graceMs=170;
 export const levels=['Muy fácil','Fácil','Normal','Difícil','Experto'];
@@ -28,7 +28,7 @@ export function newMatch(players,goal=7,now=Date.now(),options={}){
 function receiver(m,team,x){const t=m.teams[team];return t.length===1?t[0]:t[x<0?0:1];}
 function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8,contact=null,spin=0,depth=.5,loft=0,fastServe=false){
  const team=to>0?1:0,w=m.settings.format==='doubles'?doublesWidth:singlesWidth;
- const tr=kind==='toss'?{path:toss(x1*w,to*9.5),duration:.58,fault:null}:trajectory({from,to,x0,x1,kind,power,quality,surface:m.settings.surface,doubles:m.settings.format==='doubles',contact,spin,depth,loft,fastServe});
+ const tr=kind==='toss'?{path:toss(x1*w,to*serveZ),duration:.58,fault:null}:trajectory({from,to,x0,x1,kind,power,quality,surface:m.settings.surface,doubles:m.settings.format==='doubles',contact,spin,depth,loft,fastServe});
  const end=sampleBall({path:tr.path,start:0},tr.duration*1000),slot=m.teams[team].length===2&&kind!=='toss'?m.teams[team][1]:receiver(m,team,kind==='toss'?x1:end.x/w);
  const b={id:++m.seq,from,to,x0,x1:end.x/w,start,at:start+Math.round(tr.duration*1000),kind,fastServe,team,slot,target:m.slots[slot].owner,path:tr.path,contact:end,line:!!tr.line,bounce:tr.bounce||null,bounceAt:Number.isFinite(tr.bounceAt)?start+Math.round(tr.bounceAt*1000):null,netAt:Number.isFinite(tr.netAt)?start+Math.round(tr.netAt*1000):null,letServe:kind==='serve'&&Number.isFinite(tr.netAt)&&!tr.fault,secondBounceAt:Number.isFinite(tr.secondBounce)?start+Math.round(tr.secondBounce*1000):null,fault:tr.fault};
  if(!b.target&&!b.fault){const d=levels.indexOf(m.settings.difficulty),noise=((b.id*37+17)%101)/100,miss=[.36,.23,.13,.06,.025][d];b.cpuAt=b.at+Math.round((noise-.5)*[450,350,240,150,80][d]);b.cpuMiss=(((b.id*71+29)%103)/103)<miss+(fastServe?.12:kind==='drop'?.08:0);if(b.secondBounceAt)b.cpuAt=Math.min(b.cpuAt,b.secondBounceAt-10);}
@@ -36,9 +36,9 @@ function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8,contact=null,spin
  m.ball=b;m.phase='play';setPlans(m,b,start);
 }
 function serve(m,now,second=false){
- const s=m.tennis,team=s.server,side=team?1:-1,turn=Math.floor(s.serveSlot/2)%2,total=s.total[0]+s.total[1],x=m.teams[team].length===2?(turn?.55:-.55):(total%2?.55:-.55);
- const slot=receiver(m,team,x),w=m.settings.format==='doubles'?doublesWidth:singlesWidth,target=m.slots[slot].owner;
- const opening=m.seq===0&&!m.practice;const intro=opening?2200:850;m.introUntil=opening?now+intro:null;m.serve=team;m.rally=0;m.secondServe=second;m.phase='play';m.ball={id:++m.seq,from:side,to:side,x0:x,x1:x,start:now+intro,at:now+12500+intro-850,kind:'serve-ready',team,slot,target,path:[],fault:null,held:{x:x*w,y:1.15,z:side*9.5}};
+ const s=m.tennis,team=s.server,side=team?1:-1,turn=Math.floor(s.serveSlot/2)%2,total=s.points[0]+s.points[1],x=(total%2?.55:-.55)*(-side);
+ const slot=m.teams[team].length===2?m.teams[team][turn]:receiver(m,team,x),w=m.settings.format==='doubles'?doublesWidth:singlesWidth,target=m.slots[slot].owner;
+ const opening=m.seq===0&&!m.practice;const intro=opening?2200:850;m.introUntil=opening?now+intro:null;m.serve=team;m.rally=0;m.secondServe=second;m.phase='play';m.ball={id:++m.seq,from:side,to:side,x0:x,x1:x,start:now+intro,at:now+12500+intro-850,kind:'serve-ready',team,slot,target,path:[],fault:null,held:{x:x*w,y:1.15,z:side*serveZ}};
  if(!target)m.ball.cpuAt=now+intro+350;setPlans(m,m.ball,now,true);m.highlight=null;
 }
 function startToss(m,now){const b=m.ball;flight(m,b.to,b.to,b.x1,b.x1,now,'toss');m.ball.slot=b.slot;m.ball.target=b.target;setPlans(m,m.ball,now);}

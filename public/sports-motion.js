@@ -46,3 +46,20 @@ export function peakGesture(detector,sample,threshold,now,neutral=0,hand=1){
  const result=gesture(detector,strongest,threshold,now,neutral,hand);
  return result?{...result,delay:Math.min(90,now-p.at)}:null;
 }
+
+// Separate toss detector: a small intentional lift in any grip, only in serve-ready.
+export function detectToss(detector,sample,threshold,now,neutral=0){
+ const mag=sample.mag||0,rotation=sample.rotation||0;
+ const limit=clamp(Math.max(2.2,neutral*2+1.4,threshold*.30),2.2,7);
+ if(detector.latched){gesture(detector,sample,threshold,now,neutral);return null;}
+ if(mag<limit&&!(rotation>100&&mag>Math.max(1.3,neutral*2)))return null;
+ detector.latched=true;detector.quietSince=null;detector.last=now;delete detector.peak;
+ return {power:clamp(mag/22,.12,.65),dir:0,style:'toss',stroke:'forehand',delay:0};
+}
+// Relative device orientation for cosmetic racket tracking, not hit validation.
+export function racketPose(current,baseline,angle=0,hand=1){
+ if(!current||!baseline||![current.alpha,current.beta,current.gamma,baseline.alpha,baseline.beta,baseline.gamma].every(Number.isFinite))return null;
+ const delta=(a,b)=>((a-b+540)%360)-180,rad=Math.PI/180;
+ const x=delta(current.gamma,baseline.gamma),y=delta(current.beta,baseline.beta),a=angle*rad;
+ return {pitch:clamp((y*Math.cos(a)+x*Math.sin(a))*rad,-1.45,1.45),roll:clamp((x*Math.cos(a)-y*Math.sin(a))*rad,-1.45,1.45),yaw:clamp(delta(current.alpha,baseline.alpha)*rad,-1.55,1.55),hand:hand===-1?-1:1};
+}

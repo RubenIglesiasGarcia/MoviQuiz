@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {sensitivityThreshold,motionSample,gesture,peakGesture} from '../public/sports-motion.js';
+import {sensitivityThreshold,motionSample,gesture,peakGesture,detectToss,racketPose} from '../public/sports-motion.js';
 test('sensitivity and noisy calibration are bounded',()=>{assert.ok(sensitivityThreshold(0,'high')<sensitivityThreshold(0,'low'));assert.equal(sensitivityThreshold(100),24);});
 test('one continuous swing produces one event, another requires quiet',()=>{const d={},strong={mag:18,rotation:190,horizontal:9},quiet={mag:0,rotation:0,horizontal:0};assert.ok(gesture(d,strong,8,100));assert.equal(gesture(d,strong,8,600),null);gesture(d,quiet,8,650);gesture(d,quiet,8,740);assert.ok(gesture(d,strong,8,900));});
 test('gravity fallback ignores the first reading and invalid samples',()=>{const e={accelerationIncludingGravity:{x:1,y:2,z:9}};const first=motionSample(e);assert.equal(first.sample,null);assert.equal(motionSample(e,first.previous).sample.mag,0);assert.equal(motionSample({}).sample,null);});
@@ -9,3 +9,6 @@ test('landscape and handedness affect aim without unbounded power',()=>{const {s
 test('short peak sampling favors the strongest swing instead of the initial threshold',()=>{const d={},a={mag:9,rotation:120,horizontal:2,vertical:1},b={mag:22,rotation:230,horizontal:20,vertical:1};assert.equal(peakGesture(d,a,8,100),null);assert.equal(peakGesture(d,b,8,120),null);const hit=peakGesture(d,b,8,140);assert.ok(hit.power>.8);assert.ok(hit.dir>.6);assert.equal(hit.delay,40);assert.equal(peakGesture(d,b,8,180),null);});
 
 test('calibrated gravity projection helps tilted racket interpret upward motion',()=>{const s={mag:12,rotation:100,horizontal:2,vertical:2,up:11};const a=gesture({upSign:1},s,8,100),b=gesture({},s,8,100);assert.ok(a.vertical>b.vertical);});
+
+test('small toss works in upright, sideways and flat grips but not idle noise',()=>{for(const sample of [{mag:3.2,vertical:-3.2},{mag:3.2,forward:3.2},{mag:3.2,horizontal:3.2}])assert.equal(detectToss({},sample,8,100,.2).style,'toss');assert.equal(detectToss({},{mag:.4,rotation:0},8,100,.2),null);});
+test('racket orientation is relative to calibration and wraps compass angles',()=>{const p=racketPose({alpha:5,beta:30,gamma:15},{alpha:355,beta:0,gamma:0},0,-1);assert.ok(p.pitch>.5);assert.ok(p.yaw>0&&p.yaw<.2);assert.equal(p.hand,-1);assert.equal(racketPose({alpha:null},{}),null);});

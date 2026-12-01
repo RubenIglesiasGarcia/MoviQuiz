@@ -67,8 +67,8 @@ try{
  let s=await snapshot(),ball=s.match.ball;
  await new Promise(r=>setTimeout(r,Math.max(0,ball.start-Date.now()+70)));
  const launch=await request('/api/sports/'+sportsCode+'/hit',a.token,{ball:ball.id,style:'toss',power:.3,dir:0});assert.equal(launch.ok,true);ball=launch.state.match.ball;
- await new Promise(r=>setTimeout(r,Math.max(0,ball.at-Date.now())));
- const stroke=await request('/api/sports/'+sportsCode+'/hit',a.token,{ball:ball.id,style:'drive',power:.5,dir:0});assert.equal(stroke.ok,true);
+ await new Promise(r=>setTimeout(r,Math.max(0,ball.at-Date.now()-45)));
+ const stroke=await request('/api/sports/'+sportsCode+'/hit',a.token,{ball:ball.id,style:'drive',power:.5,dir:0});assert.equal(stroke.ok,true,JSON.stringify(stroke));
  assert.equal(stroke.state.match.tennis.points[0],0);assert.equal(stroke.state.match.rally,1);
  // Verify authenticated controller WebSocket, not just HTTP input.
  const grant=await request('/api/sports/'+sportsCode+'/ticket',b.token,{});const wsResult=await player.evaluate(async({url,ticket,ball})=>{return new Promise((resolve,reject)=>{const ws=new WebSocket(url.replace(/^http/,'ws')+'?ticket='+ticket);const timer=setTimeout(()=>{ws.close();reject(Error('controller websocket timeout'));},4000);ws.onopen=()=>setTimeout(()=>ws.send(JSON.stringify({type:'hit',request:'ci-return',data:{ball:ball.id,power:.45,dir:0,style:'drive'}})),Math.max(0,ball.at-Date.now()));ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='hit-result'){clearTimeout(timer);ws.close();resolve(m);}};ws.onerror=()=>{clearTimeout(timer);reject(Error('controller websocket error'));};});},{url:base+'/api/sports/'+sportsCode+'/live',ticket:grant.ticket,ball:stroke.state.match.ball});assert.equal(wsResult.ok,true,JSON.stringify(wsResult));

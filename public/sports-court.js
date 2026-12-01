@@ -1,5 +1,5 @@
 // Authoritative court positioning and reachable contact candidates.
-import {sampleBall,clamp} from './sports-physics.js';
+import {sampleBall,clamp,halfLength} from './sports-physics.js';
 export const baselineZ=9.7,netPlayerZ=4.2;
 export function volleyContact(path,duration,side){
  // A doubles net player may intercept before the bounce, if the ball is within reach.
@@ -20,7 +20,7 @@ export function courtTarget(slot,match,ball,now){
  const plan=ball?.intercept?.slot===slot.id&&now<=ball.intercept.at+(ball.intercept.window||180)?ball.intercept:ball?.slot===slot.id?ball:null;
  const last=match.last;
  if(last?.player===slot.id&&last.contact&&now-last.at<330)return {x:last.contact.x+side*.48,z:last.contact.z-side*.22,active:true};
- if(plan?.contact||plan?.held){const p=plan.contact||plan.held;return {x:p.x+side*.48,z:p.z-side*.20,active:true};}
+ if(plan?.contact||plan?.held){const p=plan.contact||plan.held;return {x:p.x+side*.48,z:['serve-ready','toss'].includes(ball.kind)?side*Math.max(halfLength+.35,Math.abs(p.z)+.28):p.z-side*.20,active:true};}
  const bias=ball?.contact?clamp(ball.contact.x*.38,-1.7,1.7):0;
  return {x:front?bias-1.0:doubles?bias+1.1:bias,z:side*(front?netPlayerZ:baselineZ),active:false};
 }

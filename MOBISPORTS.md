@@ -39,3 +39,5 @@ Separate per-account Sports durable-object profiles with idempotent match result
 Net tape grazing slows the post-net flight and a legal clipped serve repeats without a point or consuming a first serve. Added court officials, audience reaction, a trophy results treatment, server-first score announcement and line-touch tests. The final celebration is a results screen rather than a fully animated handshake ceremony.
 
 Sports creation/join loads the persisted contestant look and personality as well as clothing and photo. A short opening camera introduction plays before the first legal serve. Real-device gesture tuning and visual inspection remain necessary.
+
+TV polish: adaptive native-or-higher rendering, 1440p pixel budget, improved camera and lighting. Serving starts outside the baseline and alternates service halves by point, with diagonal box validation. Toss uses a separate low-threshold detector; calibrated relative device orientation is sent at up to 20 Hz via authenticated controller sockets and used for cosmetic racket pose, without database writes or authority over hit results. Phone orientation is not absolute positional tracking.
