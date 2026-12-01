@@ -1,0 +1,32 @@
+// Pure motion detector: one gesture per acceleration peak, with a quiet release.
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+export function sensitivityThreshold(neutral,level='normal'){
+ const floor=level==='high'?5:level==='low'?11:8;
+ return clamp(Math.max(floor,(Number.isFinite(neutral)?neutral:0)*3+4),floor,24);
+}
+export function motionSample(e,previous=null,angle=0){
+ const a=e.acceleration||{},g=e.accelerationIncludingGravity||{},r=e.rotationRate||{};
+ const gravity=[g.x,g.y,g.z].every(Number.isFinite)?{x:g.x,y:g.y,z:g.z}:null;
+ let x=a.x,y=a.y,z=a.z;
+ if(![x,y,z].every(Number.isFinite)){
+  if(!gravity||!previous)return {sample:null,previous:gravity};
+  x=gravity.x-previous.x;y=gravity.y-previous.y;z=gravity.z-previous.z;
+ }
+ const radians=(Number.isFinite(angle)?angle:0)*Math.PI/180;
+ const horizontal=x*Math.cos(radians)-y*Math.sin(radians);
+ const rotation=Math.hypot(...[r.alpha,r.beta,r.gamma].map(n=>Number.isFinite(n)?n:0));
+ return {sample:{mag:Math.hypot(x,y,z),rotation,horizontal},previous:gravity};
+}
+export function gesture(detector,sample,threshold,now,neutral=0,hand=1){
+ const {mag,rotation,horizontal}=sample;
+ if(detector.latched){
+  if(mag<threshold*.55&&rotation<95){detector.quietSince??=now;if(now-detector.quietSince>=85)detector.latched=false;}
+  else detector.quietSince=null;
+  return null;
+ }
+ if(!(mag>=threshold||rotation>185&&mag>Math.max(3,threshold*.42)))return null;
+ detector.latched=true;detector.quietSince=null;
+ if(now-(detector.last??-Infinity)<220)return null;
+ detector.last=now;
+ return {power:clamp((mag-neutral)/22,.15,1),dir:clamp(horizontal*hand/Math.max(5,mag*.75),-1,1)};
+}

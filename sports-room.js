@@ -13,7 +13,7 @@ export class SportsRoom extends DurableObject {
  const {u,data}=await req.json();if(!u)return error('Identifícate primero',401);let id=Object.keys(r.users).find(k=>r.users[k]===u.id);
  if(p==='/join'){if(!id){if(r.match||r.players.length>=4)return error('Partida iniciada o sala completa',409);id=crypto.randomUUID();r.users[id]=u.id;r.players.push({id,name:u.name,avatar:u.avatar});await this.store(r);}return json({state:safe(r),playerId:id});}
  if(!id)return error('No perteneces a esta sala',403);
- if(p==='/start'||p==='/reset'||p==='/leave'){if(p==='/leave'){if(r.match&&r.match.phase!=='finished')return error('Termina la partida antes de salir');r.players=r.players.filter(p=>p.id!==id);delete r.users[id];if(r.host===id)r.host=r.players[0]?.id||null;if(r.match)r.match=null;await this.store(r);return json({state:safe(r)});}
+ if(p==='/start'||p==='/reset'||p==='/leave'){if(p==='/leave'){/* Leaving an active experimental match cancels it for everyone. */r.players=r.players.filter(p=>p.id!==id);delete r.users[id];if(r.host===id)r.host=r.players[0]?.id||null;if(r.match)r.match=null;await this.store(r);return json({state:safe(r)});}
  if(r.host!==id)return error('Solo el anfitrión puede hacerlo',403);if(p==='/reset'){if(!r.match)return error('No hay partido');r.match=null;}else{if(r.match)return error('La partida ya ha empezado');try{r.match=newMatch(r.players,r.goal,Date.now());}catch(e){return error(e.message);}}await this.store(r);return json({state:safe(r)});}
  if(p==='/hit'){if(!r.match)return error('Todavía no hay partido');const now=Date.now();if(advance(r.match,now))await this.store(r);const result=swing(r.match,id,data,now);if(result.ok)await this.store(r);return json({...result,state:safe(r)});}
  return error('Acción desconocida',404);
