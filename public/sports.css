@@ -31,3 +31,5 @@
 
 /* Sports TV: devote the full remaining display height to the 3D court. */
 .screen.playing{height:100vh;overflow:hidden}.screen.playing main{height:calc(100vh - 42px);padding:6px 12px;max-width:none}.screen.playing #sports{height:calc(100vh - 42px);display:flex;flex-direction:column}.screen.playing #sports>section{height:100%;min-height:0;display:flex;flex-direction:column}.screen.playing .tv-tennis-frame{flex:1;min-height:0}.screen.playing .court{height:100%;width:100%;border-radius:5px}.screen.playing .scorebar{flex:none;margin-bottom:6px}.screen.playing .scorebar .team{padding:5px 12px}.screen.playing .scorebar .score{font-size:clamp(28px,4vw,56px)}
+
+.serve-timing{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:min(36vw,420px);height:9px;border-radius:12px;background:#1c313d;border:1px solid #ffffff44;overflow:hidden;pointer-events:none}.serve-timing[hidden]{display:none}.serve-timing i{display:block;height:100%;width:0;background:#e6d3a1}.serve-timing.ready i{background:#d7f85c;box-shadow:0 0 16px #d7f85c}.serve-timing.ready{border-color:#d7f85c}

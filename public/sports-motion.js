@@ -1,7 +1,7 @@
 // Pure motion detector: one gesture per acceleration peak, with a quiet release.
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function sensitivityThreshold(neutral,level='normal'){
- const floor=level==='high'?3.5:level==='low'?8:5;
+ const floor=level==='high'?3:level==='low'?8:4.5;
  return clamp(Math.max(floor,(Number.isFinite(neutral)?neutral:0)*2.5+2.5),floor,24);
 }
 export function motionSample(e,previous=null,angle=0){
@@ -67,9 +67,9 @@ export function racketPose(current,baseline,angle=0,hand=1){
 // Dedicated serve strike: after a separate toss, even a small wrist flick is valid.
 // Do not consume a gesture before the contact interval is open.
 export function detectServeStrike(detector,sample,threshold,now,neutral=0,hand=1){
- const limit=Math.max(2.4,neutral*2+1.6,threshold*.55);
+ const limit=Math.max(1.9,neutral*2+1.3,threshold*.45);
  if(detector.latched){gesture(detector,sample,limit,now,neutral,hand);return null;}
- if((sample.mag||0)<limit&&(sample.rotation||0)<95)return null;
+ if((sample.mag||0)<limit&&(sample.rotation||0)<75)return null;
  const s={...sample,mag:Math.max(sample.mag||0,limit)};
  const hit=gesture(detector,s,limit,now,neutral,hand);
  return hit?{...hit,power:Math.max(.32,hit.power),delay:0}:null;

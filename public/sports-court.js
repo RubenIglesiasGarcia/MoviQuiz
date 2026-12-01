@@ -11,12 +11,12 @@ export function volleyContact(path,duration,side){
  return null;
 }
 export function shotOptions(ball,owner){if(!ball||!owner||ball.fault||ball.letServe)return [];const out=[];if(ball.intercept?.target===owner)out.push(ball.intercept);if(ball.target===owner)out.push(ball);return out;}
-export const hitWindow=650;
+export const hitWindow=750;
 export function contactWindow(ball,candidate=ball){return ball?.kind==='toss'?tossWindowMs:candidate?.window??hitWindow;}
 // With +Z as the avatar's front, its anatomical right shoulder is local -X.
 export function racketArmIndex(hand=1){return hand===-1?1:0;}
 export function racketSideOffset(side,hand=1){return -side*.48*(hand===-1?-1:1);}
-export function selectContact(ball,owner,when,window=hitWindow){
+export function selectContact(ball,owner,when,window=Infinity){
  const choices=shotOptions(ball,owner);if(ball?.kind==='serve-ready')return choices[0]||null;
  return choices.filter(o=>Math.abs(o.at-when)<=Math.min(window,contactWindow(ball,o))).sort((a,b)=>Math.abs(a.at-when)-Math.abs(b.at-when))[0]||null;
 }

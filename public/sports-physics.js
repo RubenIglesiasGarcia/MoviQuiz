@@ -12,8 +12,8 @@ export function sampleBall(ball,now){
  const s=ball.path[ball.path.length-1],end=s.b;const extra=Math.min(.55,Math.max(0,t));if(ball.fault)return {...end};if(ball.kind==='toss')return {x:end.x,y:Math.max(0,end.y+(s.vy-s.g*s.seconds)*extra-.5*s.g*extra*extra),z:end.z};const roll=(1-Math.exp(-extra*5))/5;return {x:end.x+(end.x-s.a.x)/s.seconds*roll,y:0,z:end.z+(end.z-s.a.z)/s.seconds*roll};
 }
 // Arcade serve: slower gravity gives the player time to see the toss and swing.
-export const tossPeakMs=1000,tossWindowMs=650;
-export function toss(x,z){return [segment({x,y:1.15,z},{x,y:1.60,z},1.88,4.7)];}
+export const tossPeakMs=1250,tossWindowMs=950,tossDurationMs=2450;
+export function toss(x,z){return [segment({x,y:1.15,z},{x,y:1.60,z},tossDurationMs/1000,3.0)];}
 export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surface='hard',doubles=false,contact=null,spin=0,depth=.5,loft=0,fastServe=false}){
  const s=surfaces[surface]||surfaces.hard,w=doubles?doublesWidth:singlesWidth;
  const effect=kind==='topspin'?1.18:kind==='slice'?.76:1;

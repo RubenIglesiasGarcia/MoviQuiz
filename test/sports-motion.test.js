@@ -16,3 +16,5 @@ test('racket orientation is relative to calibration and wraps compass angles',()
 test('gentle and rotation-heavy gestures are detected without a large acceleration',()=>{const threshold=sensitivityThreshold(0);assert.ok(gesture({}, {mag:5.2,rotation:40,horizontal:4},threshold,100));assert.ok(gesture({}, {mag:1,rotation:200,horizontal:0,twist:170},threshold,100));});
 
 test('second serve gesture recognizes a gentle flick independently of toss',()=>{const lift=detectToss({}, {mag:3.2,rotation:0},5,100,.2);assert.ok(lift);const d={};const hit=detectServeStrike(d,{mag:2.9,rotation:35,horizontal:1.2},5,700,.2);assert.ok(hit);assert.ok(hit.power>=.32);assert.equal(detectServeStrike(d,{mag:3,rotation:100},5,720,.2),null);assert.ok(detectServeStrike({}, {mag:.5,rotation:130,horizontal:0,twist:100},5,800,.2));});
+
+test('very light serve flick registers at normal sensitivity',()=>{const s=detectServeStrike({}, {mag:2.1,rotation:30,horizontal:1},sensitivityThreshold(0),100,0);assert.ok(s);});
