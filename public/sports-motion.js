@@ -14,8 +14,8 @@ export function motionSample(e,previous=null,angle=0){
  }
  const radians=(Number.isFinite(angle)?angle:0)*Math.PI/180;
  const horizontal=x*Math.cos(radians)-y*Math.sin(radians);
- const rotation=Math.hypot(...[r.alpha,r.beta,r.gamma].map(n=>Number.isFinite(n)?n:0));const twist=Number.isFinite(r.alpha)?r.alpha:0;const vertical=x*Math.sin(radians)+y*Math.cos(radians);const gx=gravity&&Number.isFinite(a.x)?gravity.x-a.x:null,gy=gravity&&Number.isFinite(a.y)?gravity.y-a.y:null,gz=gravity&&Number.isFinite(a.z)?gravity.z-a.z:null;const norm=Math.hypot(gx??0,gy??0,gz??0);const up=norm>6&&norm<14?(x*gx+y*gy+z*gz)/norm:null;
- return {sample:{mag:Math.hypot(x,y,z),rotation,horizontal,vertical,forward:z,twist,up,gravityVertical:norm>6&&norm<14?(gx*Math.sin(radians)+gy*Math.cos(radians))/norm:null},previous:gravity};
+ const rotation=Math.hypot(...[r.alpha,r.beta,r.gamma].map(n=>Number.isFinite(n)?n:0));const twist=Number.isFinite(r.alpha)?r.alpha:0;const wristPitch=(Number.isFinite(r.beta)?r.beta:0)*Math.cos(radians)+(Number.isFinite(r.gamma)?r.gamma:0)*Math.sin(radians);const vertical=x*Math.sin(radians)+y*Math.cos(radians);const gx=gravity&&Number.isFinite(a.x)?gravity.x-a.x:null,gy=gravity&&Number.isFinite(a.y)?gravity.y-a.y:null,gz=gravity&&Number.isFinite(a.z)?gravity.z-a.z:null;const norm=Math.hypot(gx??0,gy??0,gz??0);const up=norm>6&&norm<14?(x*gx+y*gy+z*gz)/norm:null;
+ return {sample:{mag:Math.hypot(x,y,z),rotation,horizontal,vertical,forward:z,twist,wristPitch,up,gravityVertical:norm>6&&norm<14?(gx*Math.sin(radians)+gy*Math.cos(radians))/norm:null},previous:gravity};
 }
 function qualifies(s,threshold){return s.mag>=threshold||s.rotation>105&&s.mag>Math.max(1.7,threshold*.30)||s.rotation>185||s.mag>=threshold*.62&&(Math.abs(s.vertical||0)>s.mag*.50||s.rotation>55);}
 export function gesture(detector,sample,threshold,now,neutral=0,hand=1){
@@ -29,7 +29,7 @@ export function gesture(detector,sample,threshold,now,neutral=0,hand=1){
  detector.latched=true;detector.quietSince=null;
  if(now-(detector.last??-Infinity)<155)return null;
  detector.last=now;
- const direction=Math.abs(horizontal||0)>.8?horizontal:clamp((sample.twist||0)/55,-threshold,threshold);const vertical=Number.isFinite(sample.vertical)?sample.vertical:0;const physicalUp=Number.isFinite(sample.up)&&Number.isFinite(detector.upSign)?sample.up*detector.upSign:vertical;return {power:clamp((mag-neutral)/19+rotation/1200,.10,1),dir:clamp(direction/Math.max(3,mag*.74),-1,1),stroke:direction*hand<0?'backhand':'forehand',vertical:clamp((vertical*.55+physicalUp*.45)/Math.max(4,mag),-1,1),forward:clamp((sample.forward||0)/Math.max(4,mag),-1,1),twist:clamp((sample.twist||0)/300,-1,1)};
+ const direction=Math.abs(horizontal||0)>.8?horizontal:clamp((sample.twist||0)/55,-threshold,threshold);const vertical=Number.isFinite(sample.vertical)?sample.vertical:0;const physicalUp=Number.isFinite(sample.up)&&Number.isFinite(detector.upSign)?sample.up*detector.upSign:vertical;return {power:clamp((mag-neutral)/19+rotation/1200,.10,1),dir:clamp(direction/Math.max(3,mag*.74),-1,1),stroke:direction*hand<0?'backhand':'forehand',vertical:clamp((vertical*.55+physicalUp*.45)/Math.max(4,mag),-1,1),forward:clamp((sample.forward||0)/Math.max(4,mag),-1,1),twist:clamp((sample.twist||0)/210,-1,1),wristPitch:clamp((sample.wristPitch||0)/230,-1,1)};
 }
 
 // Capture a short acceleration peak instead of using the first threshold crossing.
@@ -38,13 +38,13 @@ export function peakGesture(detector,sample,threshold,now,neutral=0,hand=1){
  if(!detector.peak){
   if(detector.latched){gesture(detector,sample,threshold,now,neutral,hand);return null;}
   if(!qualifies(sample,threshold))return null;
-  detector.peak={at:now,best:sample,x:0,y:0,z:0,twist:0,up:0,upWeight:0,weight:0};
+  detector.peak={at:now,best:sample,x:0,y:0,z:0,twist:0,pitch:0,up:0,upWeight:0,weight:0,bestAt:now,rotation:sample.rotation||0};
  }
- const p=detector.peak,w=Math.max(1,sample.mag);p.x+=sample.horizontal*w;p.y+=(sample.vertical||0)*w;p.z+=(sample.forward||0)*w;p.twist+=(sample.twist||0)*w;if(Number.isFinite(sample.up)){p.up+=sample.up*w;p.upWeight+=w;}p.weight+=w;if(sample.mag>p.best.mag)p.best=sample;
+ const p=detector.peak,w=Math.max(1,sample.mag);p.x+=sample.horizontal*w;p.y+=(sample.vertical||0)*w;p.z+=(sample.forward||0)*w;p.twist+=(sample.twist||0)*w;p.pitch+=(sample.wristPitch||0)*w;p.rotation=Math.max(p.rotation,sample.rotation||0);if(Number.isFinite(sample.up)){p.up+=sample.up*w;p.upWeight+=w;}p.weight+=w;if(sample.mag>p.best.mag){p.best=sample;p.bestAt=now;}
  if(now-p.at<36)return null;
- delete detector.peak;const strongest={...p.best,horizontal:p.x/p.weight,vertical:p.y/p.weight,forward:p.z/p.weight,twist:p.twist/p.weight,up:p.upWeight?p.up/p.upWeight:null};
+ delete detector.peak;const strongest={...p.best,horizontal:p.x/p.weight,vertical:p.y/p.weight,forward:p.z/p.weight,twist:p.twist/p.weight,wristPitch:p.pitch/p.weight,rotation:p.rotation,up:p.upWeight?p.up/p.upWeight:null};
  const result=gesture(detector,strongest,threshold,now,neutral,hand);
- return result?{...result,delay:Math.min(90,now-p.at)}:null;
+ return result?{...result,delay:Math.min(90,now-p.bestAt)}:null;
 }
 
 // Separate toss detector: a small intentional lift in any grip, only in serve-ready.
@@ -72,5 +72,8 @@ export function detectServeStrike(detector,sample,threshold,now,neutral=0,hand=1
  if((sample.mag||0)<limit&&(sample.rotation||0)<65)return null;
  const s={...sample,mag:Math.max(sample.mag||0,limit)};
  const hit=gesture(detector,s,limit,now,neutral,hand);
- return hit?{...hit,power:Math.max(.32,hit.power),delay:0}:null;
+ return hit?{...hit,power:Math.max(.24,hit.power),delay:0}:null;
 }
+
+// Calm calibration must reflect actual sensor samples, not just elapsed time.
+export function calibrationQuality(samples){const values=samples.filter(Number.isFinite).sort((a,b)=>a-b);const median=values[Math.floor(values.length/2)]||0,p90=values[Math.floor((values.length-1)*.9)]||0;return {ready:values.length>=8&&median<1.6&&p90<3.8,median,p90,count:values.length};}

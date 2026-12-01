@@ -35,7 +35,9 @@ export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surfa
  const impact=lastAir.vy-lastAir.g*lastAir.seconds,up=Math.max(.70,Math.abs(impact)*s.bounce*(kind==='drop'?.36:kind==='slice'?.76:1));
  const velocity=segmentVelocity(lastAir,lastAir.seconds),vx=velocity.x*s.grip*(kind==='drop'?.43:1),vz=velocity.z*s.grip*(kind==='drop'?.43:1);
  const secondBounce=2*up/gravity;
- const dt=Math.min(secondBounce*.60,clamp((9.5-Math.abs(bounce.z))/Math.max(3,Math.abs(vz)),.23,.56));
+ // Prefer a waist-height rising-ball contact; drop shots remain playable at lower height.
+ const idealHeight=Math.min(1.05,up*up/(2*gravity)*.88),rising=(up-Math.sqrt(Math.max(0,up*up-2*gravity*idealHeight)))/gravity;
+ const dt=Math.max(.035,Math.min(secondBounce*.60,clamp(Math.max(rising,(9.5-Math.abs(bounce.z))/Math.max(3,Math.abs(vz))),.23,.56)));
  const end={x:bounce.x+vx*dt,y:up*dt-gravity*dt*dt/2,z:bounce.z+vz*dt};
  const landing={x:bounce.x+vx*secondBounce,y:0,z:bounce.z+vz*secondBounce};
  return {path:[...air,segment(bounce,end,dt),segment(end,landing,secondBounce-dt)],duration:airTime+dt,bounceAt:airTime,bounce,netAt:netClip?crossing:null,secondBounce:airTime+secondBounce,line,fault:null};
