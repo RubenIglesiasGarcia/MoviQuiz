@@ -26,7 +26,7 @@ function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8,contact=null){
  const team=to>0?1:0,w=m.settings.format==='doubles'?doublesWidth:singlesWidth;
  const tr=kind==='toss'?{path:toss(x1*w,to*9.5),duration:.58,fault:null}:trajectory({from,to,x0,x1,kind,power,quality,surface:m.settings.surface,doubles:m.settings.format==='doubles',contact});
  const end=sampleBall({path:tr.path,start:0},tr.duration*1000),slot=receiver(m,team,kind==='toss'?x1:end.x/w);
- const b={id:++m.seq,from,to,x0,x1:end.x/w,start,at:start+Math.round(tr.duration*1000),kind,team,slot,target:m.slots[slot].owner,path:tr.path,contact:end,fault:tr.fault};
+ const b={id:++m.seq,from,to,x0,x1:end.x/w,start,at:start+Math.round(tr.duration*1000),kind,team,slot,target:m.slots[slot].owner,path:tr.path,contact:end,secondBounceAt:Number.isFinite(tr.secondBounce)?start+Math.round(tr.secondBounce*1000):null,fault:tr.fault};
  if(!b.target&&!b.fault){const d=levels.indexOf(m.settings.difficulty),noise=((b.id*37+17)%101)/100,miss=[.36,.23,.13,.06,.025][d];b.cpuAt=b.at+Math.round((noise-.5)*[450,350,240,150,80][d]);b.cpuMiss=(((b.id*71+29)%103)/103)<miss;}
  m.ball=b;m.phase='play';
 }
@@ -44,7 +44,7 @@ function point(m,team,reason,now){
  m.last={team,reason,at:now,point:true,game:result!=='point'};m.ball=null;m.phase=result==='match'?'finished':'point';m.next=now+(result==='game'?2100:1250);
 }
 export function pauseMatch(m,now){if(!m||m.phase==='finished'||m.pausedAt!=null)return false;m.pausedAt=now;return true;}
-export function resumeMatch(m,now){if(!m||m.pausedAt==null)return false;const dt=Math.max(0,now-m.pausedAt)+1200;if(m.ball){m.ball.start+=dt;m.ball.at+=dt;if(Number.isFinite(m.ball.cpuAt))m.ball.cpuAt+=dt;}if(Number.isFinite(m.next))m.next+=dt;if(m.last)m.last.at+=dt;delete m.pausedAt;return true;}
+export function resumeMatch(m,now){if(!m||m.pausedAt==null)return false;const dt=Math.max(0,now-m.pausedAt)+1200;if(m.ball){m.ball.start+=dt;m.ball.at+=dt;if(Number.isFinite(m.ball.cpuAt))m.ball.cpuAt+=dt;if(Number.isFinite(m.ball.secondBounceAt))m.ball.secondBounceAt+=dt;}if(Number.isFinite(m.next))m.next+=dt;if(m.last)m.last.at+=dt;delete m.pausedAt;return true;}
 export function advance(m,now){if(m.pausedAt!=null)return false;
  if(m.phase==='point'&&now>=m.next){const retry=!!m.retryServe;delete m.retryServe;serve(m,now,retry);return true;}
  if(m.phase!=='play')return false;
@@ -52,11 +52,12 @@ export function advance(m,now){if(m.pausedAt!=null)return false;
  if(b.kind==='serve-ready'){if(!b.target&&now>=b.cpuAt){startToss(m,now);return true;}if(now>=b.at){serviceFault(m,now);return true;}return false;}
  if(b.fault&&now>=b.at){if(b.kind==='serve')serviceFault(m,now,b.fault);else point(m,b.team,b.fault,now);return true;}
  if(!b.target&&!b.cpuMiss&&now>=b.cpuAt){const d=levels.indexOf(m.settings.difficulty),n=((b.id*53)%97)/96;return hit(m,b.slot,{ball:b.id,power:.38+d*.11,dir:(n-.5)*(1+d*.17),style:n>.85?'lob':n<.2?'slice':'topspin'},b.cpuAt,now).ok;}
- if(now>b.at+windowMs+graceMs){if(b.kind==='toss')serviceFault(m,now);else point(m,1-b.team,'Segundo bote',now);return true;}return false;
+ if(now>=missAt(b)){if(b.kind==='toss')serviceFault(m,now);else point(m,1-b.team,'Segundo bote',now);return true;}return false;
 }
-export function due(m){if(m.pausedAt!=null)return null;if(m.phase==='point')return m.next;if(m.phase!=='play')return null;const b=m.ball;if(b.kind==='serve-ready')return b.target?b.at:b.cpuAt;return b.fault?b.at:!b.target&&!b.cpuMiss?b.cpuAt:b.at+windowMs+graceMs+1;}
+function missAt(b){return Math.max(b.at+windowMs+graceMs+1,b.secondBounceAt??0);}
+export function due(m){if(m.pausedAt!=null)return null;if(m.phase==='point')return m.next;if(m.phase!=='play')return null;const b=m.ball;if(b.kind==='serve-ready')return b.target?b.at:b.cpuAt;return b.fault?b.at:!b.target&&!b.cpuMiss?b.cpuAt:missAt(b);}
 function hit(m,slot,input,when,now){
- const b=m.ball,delta=when-b.at;if(Math.abs(delta)>windowMs)return {ok:false,reason:delta<0?'Demasiado pronto':'Demasiado tarde'};
+ const b=m.ball,delta=when-b.at;if(Number.isFinite(b.secondBounceAt)&&when>=b.secondBounceAt)return {ok:false,reason:'Segundo bote'};if(Math.abs(delta)>windowMs)return {ok:false,reason:delta<0?'Demasiado pronto':'Demasiado tarde'};
  const power=clamp(Number.isFinite(input.power)?input.power:.5,0,1),dir=clamp(Number.isFinite(input.dir)?input.dir:0,-1,1),quality=1-Math.abs(delta)/windowMs;
  let kind=['topspin','slice','lob','volley','smash','drive'].includes(input.style)?input.style:power<.32?'lob':'drive';
  if(b.kind==='toss')kind='serve';if(kind==='smash'&&b.kind!=='lob')kind='drive';

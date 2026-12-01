@@ -13,3 +13,5 @@ First and second serve, double fault, pre-match controller readiness and continu
 Motion classification samples a short peak with weighted direction and compensates for that sample delay, rather than using only the first acceleration threshold crossing. No physical device testing performed.
 
 Live TV presentation no longer displays the rally counter or repetitive return/quality banners. Contact-time trajectory stamps, continuous velocity through bounce and follow-through, a 65 ms presentation buffer with short late-packet correction, adaptive renderer resolution and less frequent shadow updates aim for smoother play. Device frame rate and perceived latency remain unmeasured.
+
+Missed returns keep moving through the actual second bounce before awarding the point; bounce audio follows the presentation clock.
