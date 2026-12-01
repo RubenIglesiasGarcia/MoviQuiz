@@ -55,7 +55,7 @@ try{
  // Independent sports smoke: real room creation, main join route, TV, timed touch input.
  await host.goto(base);await host.locator('#create').click();await host.getByText('MobiSports (testing)',{exact:true}).click();
  await host.getByRole('button',{name:'Crear sala de tenis'}).click();await host.locator('.code').waitFor();
- const sportsCode=await host.locator('.code').textContent();assert.match(sportsCode,/^S[A-F0-9]{5}$/);
+ const initialProfile=await (await fetch(base+'/api/sports/profile',{headers:{Authorization:'Bearer '+a.token}})).json();assert.equal(initialProfile.profile.played,0);const sportsCode=await host.locator('.code').textContent();assert.match(sportsCode,/^S[A-F0-9]{5}$/);
  await player.goto(base+'/?join='+sportsCode);await player.getByRole('button',{name:'Entrar en la sala',exact:true}).click();await player.locator('.code').waitFor();
  assert.equal(await host.getByRole('button',{name:'Empezar partido'}).isDisabled(),true);
  await tv.goto(base+'/sports.html?screen='+sportsCode);await tv.locator('.qr').waitFor();

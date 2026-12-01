@@ -10,7 +10,7 @@ export function volleyContact(path,duration,side){
  }
  return null;
 }
-export function shotOptions(ball,owner){if(!ball||!owner||ball.fault)return [];const out=[];if(ball.intercept?.target===owner)out.push(ball.intercept);if(ball.target===owner)out.push(ball);return out;}
+export function shotOptions(ball,owner){if(!ball||!owner||ball.fault||ball.letServe)return [];const out=[];if(ball.intercept?.target===owner)out.push(ball.intercept);if(ball.target===owner)out.push(ball);return out;}
 export function selectContact(ball,owner,when,window=310){
  const choices=shotOptions(ball,owner);if(ball?.kind==='serve-ready')return choices[0]||null;
  return choices.filter(o=>Math.abs(o.at-when)<=Math.min(window,o.window??window)).sort((a,b)=>Math.abs(a.at-when)-Math.abs(b.at-when))[0]||null;

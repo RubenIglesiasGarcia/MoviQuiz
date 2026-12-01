@@ -35,3 +35,5 @@ TV follows the same authoritative player plans. Added lateral strides, reach ani
 Authenticated, single-use short-lived controller tickets allow direct WebSocket hit messages with request acknowledgements, ping clock synchronization and HTTP fallback. Spectator sockets cannot submit hits. Browser regression includes an authenticated WebSocket return.
 
 Separate per-account Sports durable-object profiles with idempotent match results, XP, wins, personal shot stats and recent results. Night and sunset arena lighting unlock at levels 3 and 5. Solo practice supports free, aim, power and serve drills. No D1 migrations or quiz-profile changes. Guest progression follows the guest account/session.
+
+Net tape grazing slows the post-net flight and a legal clipped serve repeats without a point or consuming a first serve. Added court officials, audience reaction, a trophy results treatment, server-first score announcement and line-touch tests. The final celebration is a results screen rather than a fully animated handshake ceremony.

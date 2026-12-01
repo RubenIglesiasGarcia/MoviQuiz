@@ -24,17 +24,18 @@ export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surfa
  if(kind==='serve'&&quality>.7){const f=Math.abs(start.z)/Math.max(.1,Math.abs(start.z)+Math.abs(bounce.z));seconds=Math.max(seconds,Math.sqrt(Math.max(0,2*(1.08-start.y*(1-f))/(gravity*Math.max(.01,f*(1-f)))))+.025);}
  const first={...segment(start,bounce,seconds,gravity*effect),drag:.24,curve:clamp(spin,-1,1)*.52};
  let lo=0,hi=seconds;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(sampleSegment(first,mid).z*from>0)lo=mid;else hi=mid;}const crossing=(lo+hi)/2,net=sampleSegment(first,crossing);
- const netFault=net.y<.92;
+ const netFault=net.y<.92,netClip=!netFault&&net.y<1.035;
  const edge=kind==='serve'?singlesWidth:w,limit=kind==='serve'?6.4:halfLength,margin=.033;const out=Math.abs(bounce.x)>edge+margin||Math.abs(bounce.z)>limit+margin;const line=!out&&(Math.abs(Math.abs(bounce.x)-edge)<.10||Math.abs(Math.abs(bounce.z)-limit)<.10);
  if(netFault){const end={...net,z:0};return {path:[segment(start,end,Math.max(.01,crossing),gravity*effect)],fault:'Red',duration:crossing};}
  if(out)return {path:[first],fault:'Fuera',duration:seconds};
- const impact=first.vy-first.g*seconds,up=Math.max(.70,Math.abs(impact)*s.bounce*(kind==='drop'?.36:kind==='slice'?.76:1));
- const velocity=segmentVelocity(first,seconds),vx=velocity.x*s.grip*(kind==='drop'?.43:1),vz=velocity.z*s.grip*(kind==='drop'?.43:1);
+ let air=[first],airTime=seconds,lastAir=first;if(netClip){const end={...net,z:0},before=segment(start,end,Math.max(.01,crossing),gravity*effect);const after=segment(end,bounce,Math.max(.10,(seconds-crossing)*1.20),gravity*effect);air=[before,after];airTime=before.seconds+after.seconds;lastAir=after;}
+ const impact=lastAir.vy-lastAir.g*lastAir.seconds,up=Math.max(.70,Math.abs(impact)*s.bounce*(kind==='drop'?.36:kind==='slice'?.76:1));
+ const velocity=segmentVelocity(lastAir,lastAir.seconds),vx=velocity.x*s.grip*(kind==='drop'?.43:1),vz=velocity.z*s.grip*(kind==='drop'?.43:1);
  const secondBounce=2*up/gravity;
  const dt=Math.min(secondBounce*.60,clamp((9.5-Math.abs(bounce.z))/Math.max(3,Math.abs(vz)),.23,.56));
  const end={x:bounce.x+vx*dt,y:up*dt-gravity*dt*dt/2,z:bounce.z+vz*dt};
  const landing={x:bounce.x+vx*secondBounce,y:0,z:bounce.z+vz*secondBounce};
- return {path:[first,segment(bounce,end,dt),segment(end,landing,secondBounce-dt)],duration:seconds+dt,secondBounce:seconds+secondBounce,line,fault:null};
+ return {path:[...air,segment(bounce,end,dt),segment(end,landing,secondBounce-dt)],duration:airTime+dt,bounceAt:airTime,bounce,netAt:netClip?crossing:null,secondBounce:airTime+secondBounce,line,fault:null};
 }
 
 // Render a small buffered view of server-stamped flight segments. If a packet is
