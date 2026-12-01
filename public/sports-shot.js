@@ -22,11 +22,11 @@ export function classifySwing(gesture,ball){
 }
 export function shotProfile(input,ball,quality,delta,kind){
  const power=clamp(finite(input.power,.5),0,1),dir=clamp(finite(input.dir),-1,1),loft=clamp(finite(input.loft),-1,1),spin=clamp(finite(input.spin,dir*(kind==='slice'?-.75:kind==='topspin'?.75:.18)),-1,1);
- const precision=clamp(quality,0,1),energy=clamp(power*(.30+.70*precision)+precision*.10,0,1);
+ const precision=clamp(quality,0,1),competitive=!!ball.competitive&&kind!=='serve',energy=clamp(power*((competitive?.16:.30)+(competitive?.84:.70)*precision)+precision*.10,0,1);
  const depth=clamp(finite(input.depth,.35+power*.5)*(.65+.35*precision),0,1);
  // Timing affects placement; poor, hard swings can miss outside the line.
- const drift=clamp(delta/330,-1,1)*(.13+.32*power)*(1-precision);
- let x=clamp(-dir*(.88+Math.max(0,.60-precision)*1.12*power)+drift+ball.x1*.045,-1.16,1.16);
+ const drift=clamp(delta/(competitive?180:330),-1,1)*(competitive?.23+.49*power:.13+.32*power)*(1-precision);
+ let x=clamp(-dir*(.88+Math.max(0,(competitive?.78:.60)-precision)*(competitive?1.55:1.12)*power)+drift+ball.x1*.045,-1.16,1.16);
  // Service box is diagonal and uses the singles width even in doubles.
  if(kind==='serve'){const side=ball.x1<0?1:-1;const ratio=.48+(-dir*side)*.36+Math.sign(delta)*.23*(1-precision)*power;x=side*clamp(ratio,.08,.97);}
  const serveStyle=kind==='serve'?(loft>.32?'kick':Math.abs(spin)>.42?'slice':'flat'):null;

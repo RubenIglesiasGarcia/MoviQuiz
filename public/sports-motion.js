@@ -66,11 +66,13 @@ export function detectToss(detector,sample,threshold,now,neutral=0){
  return {power:clamp(mag/22,.12,.65),dir:0,style:'toss',stroke:'forehand',delay:0};
 }
 // Relative device orientation for cosmetic racket tracking, not hit validation.
+export function racketAxes(current,baseline){if(!validOrientation(current)||!validOrientation(baseline))return null;const a=deviceWorld({x:1,y:0,z:0},baseline),length=Math.hypot(a.x,a.y);if(length<.35)return null;const x=a.x/length,y=a.y/length,project=v=>{const w=deviceWorld(v,current);return [w.x*x+w.y*y,w.z,w.x*y-w.y*x];};return {axis:project({x:0,y:1,z:0}),face:project({x:0,y:0,z:1})};}
+export function liveSwingPower(sample,neutral=0){return clamp(Math.max(0,(sample?.mag||0)-neutral)/19+(sample?.rotation||0)/1200,0,1);}
 export function racketPose(current,baseline,angle=0,hand=1){
  if(!current||!baseline||![current.alpha,current.beta,current.gamma,baseline.alpha,baseline.beta,baseline.gamma].every(Number.isFinite))return null;
  const delta=(a,b)=>((a-b+540)%360)-180,rad=Math.PI/180;
  const x=delta(current.gamma,baseline.gamma),y=delta(current.beta,baseline.beta),a=angle*rad;
- return {pitch:clamp((y*Math.cos(a)+x*Math.sin(a))*rad,-1.45,1.45),roll:clamp((x*Math.cos(a)-y*Math.sin(a))*rad,-1.45,1.45),yaw:clamp(delta(current.alpha,baseline.alpha)*rad,-1.55,1.55),hand:hand===-1?-1:1};
+ return {...racketAxes(current,baseline),pitch:clamp((y*Math.cos(a)+x*Math.sin(a))*rad,-1.45,1.45),roll:clamp((x*Math.cos(a)-y*Math.sin(a))*rad,-1.45,1.45),yaw:clamp(delta(current.alpha,baseline.alpha)*rad,-1.55,1.55),hand:hand===-1?-1:1};
 }
 
 // Dedicated serve strike: after a separate toss, even a small wrist flick is valid.
