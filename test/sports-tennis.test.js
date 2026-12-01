@@ -1,3 +1,4 @@
+import {playerMeter} from '../public/sports-court.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newMatch,swing,advance,due,windowMs,defaultLineup,validLineup,pauseMatch,resumeMatch} from '../sports-tennis.js';
@@ -45,3 +46,5 @@ test('telemetry records real ball paths and stays bounded across a long series',
 test('Matt is unique, expert-only and fills an opposing CPU slot',()=>{for(const difficulty of ['Normal','Experto']){const m=newMatch(players.slice(0,1),3,0,{difficulty,format:'doubles'}),bosses=Object.values(m.slots).filter(s=>s.cpuStyle==='legend');assert.equal(bosses.length,difficulty==='Experto'?1:0);if(bosses.length){assert.equal(bosses[0].name,'Matt');assert.equal(bosses[0].team,1);assert.equal(bosses[0].avatar.sportsLegend,'matt');assert.ok(m.plans[bosses[0].id].speed>m.plans[m.teams[0][0]].speed);}}const pvp=newMatch(players.slice(0,2),3,0,{difficulty:'Experto'});assert.equal(Object.values(pvp.slots).filter(s=>s.cpuStyle==='legend').length,0);});
 
 test('PvP rejects a mistimed return and awards the correct player after the second bounce',()=>{const m=newMatch(players.slice(0,2),3,0,{difficulty:'Normal'}),t=toss(m);assert.ok(swing(m,'a',{ball:t.id,power:.5,dir:0},t.at).ok);const b=m.ball;assert.equal(b.competitive,true);assert.equal(swing(m,'b',{ball:b.id,power:.7,dir:0},b.at-380).ok,false);assert.ok(advance(m,due(m)));assert.deepEqual(m.tennis.points,[1,0]);});
+
+test('vertical meters distinguish opposing players and use actual swing effort',()=>{const m=newMatch(players.slice(0,2),3,0,{difficulty:'Normal'}),t=toss(m);assert.ok(swing(m,'a',{ball:t.id,power:.5,dir:0},t.at).ok);const b=m.ball,a=playerMeter(m,m.slots[m.teams[0][0]],b.at,.3),r=playerMeter(m,m.slots[b.slot],b.at,.72);assert.equal(a.active,false);assert.equal(r.active,true);assert.equal(r.cursor,.5);assert.equal(r.power,.72);assert.ok(r.perfectFraction>0&&r.perfectFraction<=1);});

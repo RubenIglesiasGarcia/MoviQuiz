@@ -1,3 +1,4 @@
+import {perfectTimingWindow} from './sports-shot.js';
 // Authoritative court positioning and reachable contact candidates.
 import {tacticalAim} from './sports-tactics.js';
 import {sampleBall,clamp,halfLength,tossWindowMs} from './sports-physics.js';
@@ -15,7 +16,7 @@ export function shotOptions(ball,owner){if(!ball||!owner||ball.fault||ball.letSe
 export const hitWindow=750;
 export function contactWindow(ball,candidate=ball){const pace=ball?.pace||1;if(ball?.kind==='toss')return Math.round(tossWindowMs/Math.max(1,pace*.90));if(candidate!==ball&&candidate?.window)return candidate.window;if(ball?.competitive)return Math.max(145,Math.round(440/(pace*pace)));return candidate?.window??Math.round(hitWindow/(pace*pace));}
 export function timingPace(ball){return (ball?.pace||1)*(ball?.competitive&&ball.kind!=='toss'?1.20:1);}
-export function playerMeter(match,slot,now,livePower=0){const b=match.ball,l=match.last,op=b?.intercept?.slot===slot.id?b.intercept:b?.slot===slot.id?b:null,active=match.phase==='play'&&match.pausedAt==null&&!!op&&!b.fault&&!b.letServe;const window=contactWindow(b,op),delta=op?op.at-now:Infinity,ready=active&&b.kind!=='serve-ready'&&Math.abs(delta)<=window&&(!b.secondBounceAt||now<b.secondBounceAt),serve=active&&b.kind==='serve-ready';const last=l?.player===slot.id&&now-l.at>=0&&now-l.at<950;const cursor=active&&!serve?clamp(.5-delta/(2*window),0,1):null;return {active,ready,serve,cursor,power:clamp(last?l.power||0:livePower||0,0,1),quality:last?l.quality:null,delta,window};}
+export function playerMeter(match,slot,now,livePower=0){const b=match.ball,l=match.last,op=b?.intercept?.slot===slot.id?b.intercept:b?.slot===slot.id?b:null,active=match.phase==='play'&&match.pausedAt==null&&!!op&&!b.fault&&!b.letServe;const window=contactWindow(b,op),delta=op?op.at-now:Infinity,ready=active&&b.kind!=='serve-ready'&&Math.abs(delta)<=window&&(!b.secondBounceAt||now<b.secondBounceAt),serve=active&&b.kind==='serve-ready';const last=l?.player===slot.id&&now-l.at>=0&&now-l.at<950;const cursor=active&&!serve?clamp(.5-delta/(2*window),0,1):null;return {active,ready,serve,cursor,power:clamp(last?l.power||0:livePower||0,0,1),quality:last?l.quality:null,delta,window,perfectFraction:clamp(perfectTimingWindow(b?.kind==='toss',!!op?.window,timingPace(b))/window,0,1)};}
 // With +Z as the avatar's front, its anatomical right shoulder is local -X.
 export function racketArmIndex(hand=1){return hand===-1?1:0;}
 export function racketSideOffset(side,hand=1){return -side*.48*(hand===-1?-1:1);}
