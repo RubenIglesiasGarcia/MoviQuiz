@@ -25,8 +25,8 @@ function receiver(m,team,x){const t=m.teams[team];return t.length===1?t[0]:t[x<0
 function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8,contact=null){
  const team=to>0?1:0,w=m.settings.format==='doubles'?doublesWidth:singlesWidth;
  const tr=kind==='toss'?{path:toss(x1*w,to*9.5),duration:.58,fault:null}:trajectory({from,to,x0,x1,kind,power,quality,surface:m.settings.surface,doubles:m.settings.format==='doubles',contact});
- const end=tr.path[tr.path.length-1].b,slot=receiver(m,team,kind==='toss'?x1:end.x/w);
- const b={id:++m.seq,from,to,x0,x1:end.x/w,start,at:start+Math.round(tr.duration*1000),kind,team,slot,target:m.slots[slot].owner,path:tr.path,fault:tr.fault};
+ const end=sampleBall({path:tr.path,start:0},tr.duration*1000),slot=receiver(m,team,kind==='toss'?x1:end.x/w);
+ const b={id:++m.seq,from,to,x0,x1:end.x/w,start,at:start+Math.round(tr.duration*1000),kind,team,slot,target:m.slots[slot].owner,path:tr.path,contact:end,fault:tr.fault};
  if(!b.target&&!b.fault){const d=levels.indexOf(m.settings.difficulty),noise=((b.id*37+17)%101)/100,miss=[.36,.23,.13,.06,.025][d];b.cpuAt=b.at+Math.round((noise-.5)*[450,350,240,150,80][d]);b.cpuMiss=(((b.id*71+29)%103)/103)<miss;}
  m.ball=b;m.phase='play';
 }
@@ -64,6 +64,6 @@ function hit(m,slot,input,when,now){
  m.rally++;m.record=Math.max(m.record,m.rally);
  m.stats??=[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}];if(quality>.78)m.stats[b.team].perfect++;m.last={team:b.team,player:slot,x:b.x1,quality,kind,dir,hand:input.hand===-1?-1:1,stroke:input.stroke==='backhand'?'backhand':'forehand',reason:quality>.78?'¡Golpe perfecto! · '+labels[kind]:labels[kind],at:now};
  const x=clamp(-dir*(quality<.23&&power>.77?1.19:.96)+b.x1*.08,-1.15,1.15);
- const contact=sampleBall(b,when);flight(m,b.to,-b.to,b.x1,x,now,kind,power,quality,contact);return {ok:true,reason:m.last.reason};
+ const contact=sampleBall(b,when);flight(m,b.to,-b.to,b.x1,x,when,kind,power,quality,contact);return {ok:true,reason:m.last.reason};
 }
 export function swing(m,id,input,now){const b=m.ball;if(m.pausedAt!=null||m.phase!=='play'||!b||b.fault||input?.ball!==b.id||!id||b.target!==id)return {ok:false,reason:'Espera tu turno'};if(b.kind==='serve-ready'){if(now<b.start||input.style!=='toss')return {ok:false,reason:'Lanza la pelota hacia arriba'};startToss(m,now);return {ok:true,reason:'¡Ahora golpea arriba!'};}if(input.style==='toss')return {ok:false,reason:'Golpea la pelota'};return hit(m,b.slot,input,now-clamp(Number.isFinite(input.lag)?input.lag:0,0,graceMs),now);}

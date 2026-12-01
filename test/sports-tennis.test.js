@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newMatch,swing,advance,due,windowMs,defaultLineup,validLineup,pauseMatch,resumeMatch} from '../sports-tennis.js';
-import {trajectory,sampleBall} from '../public/sports-physics.js';
+import {trajectory,sampleBall,presentationSample,visualDelay} from '../public/sports-physics.js';
 import {newScore,awardPoint,displayPoints} from '../public/sports-score.js';
 const players=[{id:'a'},{id:'b'},{id:'c'},{id:'d'}];
 const toss=(m)=>{const b=m.ball;assert.equal(swing(m,b.target,{ball:b.id,style:'toss'},b.start+50).ok,true);return m.ball;};
@@ -15,3 +15,6 @@ test('CPU tosses and plays without a controller',()=>{const m=newMatch(players.s
 test('directions create opposite lateral trajectories, actual contact is continuous',()=>{const shot=dir=>{const m=newMatch(players.slice(0,2),3,0),b=toss(m),p=sampleBall(b,b.at);assert.ok(swing(m,'a',{ball:b.id,power:.5,dir},b.at).ok);assert.deepEqual(m.ball.path[0].a,p);return m.ball.path[0].b.x;};assert.ok(shot(-.7)>shot(.7));});
 test('surface, bounce, net and out checks',()=>{const args={from:-1,to:1,x0:0,x1:.2,kind:'lob',power:.4,quality:.8};const a=trajectory({...args,surface:'hard'}),b=trajectory({...args,surface:'grass'});assert.equal(a.fault,null);assert.equal(a.path[0].b.y,0);assert.notEqual(a.path[1].b.y,b.path[1].b.y);assert.equal(trajectory({...args,x1:1.1}).fault,'Fuera');});
 test('pause preserves serve clock and rejects input',()=>{const m=newMatch(players.slice(0,2),3,1000),at=m.ball.at;assert.ok(pauseMatch(m,2000));assert.equal(due(m),null);assert.equal(swing(m,'a',{ball:m.ball.id,style:'toss'},3000).ok,false);assert.ok(resumeMatch(m,5000));assert.equal(m.ball.at,at+4200);});
+
+test('flight maintains velocity after first bounce and lands at the second bounce',()=>{const tr=trajectory({from:-1,to:1,x0:0,x1:.25,kind:'drive',power:.6,quality:.8});assert.equal(tr.fault,null);assert.equal(tr.path.length,3);const [a,b,c]=tr.path;assert.deepEqual(b.b,c.a);assert.ok(Math.abs((b.b.z-b.a.z)/b.seconds-(c.b.z-c.a.z)/c.seconds)<1e-8);assert.ok(Math.abs(b.vy-b.g*b.seconds-c.vy)<1e-8);assert.equal(c.b.y,0);assert.ok(tr.secondBounce>tr.duration);});
+test('late flight packets blend rather than jump and recover the authoritative path',()=>{const old={id:1,start:0,kind:'drive',path:[{a:{x:0,y:1,z:0},b:{x:0,y:1,z:10},seconds:1,g:0,vy:0}]},next={id:2,start:700,kind:'drive',path:[{a:{x:0,y:1,z:7},b:{x:0,y:1,z:-3},seconds:1,g:0,vy:0}]};const track={};const a=presentationSample(track,old,850);const b=presentationSample(track,next,850);assert.ok(Math.abs(a.z-b.z)<.001);assert.deepEqual(presentationSample(track,next,1000),sampleBall(next,1000-visualDelay));});

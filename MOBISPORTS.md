@@ -11,3 +11,5 @@ Motion-only match controller; sensor permission and calibration in lobby. Serve 
 First and second serve, double fault, pre-match controller readiness and continuous ball extrapolation through contact windows. CI sends synthetic API inputs; this does not establish real sensor performance.
 
 Motion classification samples a short peak with weighted direction and compensates for that sample delay, rather than using only the first acceleration threshold crossing. No physical device testing performed.
+
+Live TV presentation no longer displays the rally counter or repetitive return/quality banners. Contact-time trajectory stamps, continuous velocity through bounce and follow-through, a 65 ms presentation buffer with short late-packet correction, adaptive renderer resolution and less frequent shadow updates aim for smoother play. Device frame rate and perceived latency remain unmeasured.
