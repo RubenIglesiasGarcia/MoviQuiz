@@ -46,3 +46,5 @@ Reliability pass: state polling advances overdue server events as a backup to Du
 
 Accessibility: slower 1.88s toss, ideal strike at 1000ms, ±650ms contact tolerance; serve-specific low threshold wrist-flick detection and legal diagonal/net assistance. Hand preference is stored in the lobby and fixed per avatar for the match, anatomical shoulder and contact offset are consistent. Rally hit acceptance is ±650ms (shorter for net intercepts and bounded by second bounce).
 Beginner-friendly controls: slower 2.45 s toss, 1.9 s strike window, unstruck toss resets without scoring or consuming a serve, 750 ms rally tolerance, broader perfect timing, TV timing bar and haptic serve cue. Right-hand preference starts fresh, with grip aligned to the actual avatar palm and a matching visible wristband. Real-device validation is still required.
+
+Browser synthetic sensor test explicitly emulates sensor availability and foreground visibility. A reloaded controller may reactivate its sensors in-match; ordinary gameplay remains entirely gesture based.
