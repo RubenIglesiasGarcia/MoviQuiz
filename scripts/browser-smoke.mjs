@@ -57,8 +57,9 @@ try{
  await host.getByRole('button',{name:'Crear sala de tenis'}).click();await host.locator('.code').waitFor();
  const sportsCode=await host.locator('.code').textContent();assert.match(sportsCode,/^S[A-F0-9]{5}$/);
  await player.goto(base+'/?join='+sportsCode);await player.getByRole('button',{name:'Entrar en la sala',exact:true}).click();await player.locator('.code').waitFor();
+ assert.equal(await host.getByRole('button',{name:'Empezar partido'}).isDisabled(),true);
  await tv.goto(base+'/sports.html?screen='+sportsCode);await tv.locator('.qr').waitFor();
- await host.getByText('Browser Player',{exact:true}).waitFor();await host.getByRole('button',{name:'Empezar partido'}).click();
+ await host.getByText('Browser Player',{exact:true}).first().waitFor();await host.getByRole('button',{name:'Empezar partido'}).click();
  await tv.locator('.court').waitFor();await host.bringToFront();await host.locator('.hit.good').waitFor({timeout:10000});
  const hitResponse=host.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/hit'));
  await host.locator('.hit').click();assert.equal((await (await hitResponse).json()).ok,true);

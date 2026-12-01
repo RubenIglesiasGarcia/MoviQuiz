@@ -15,7 +15,7 @@ export function motionSample(e,previous=null,angle=0){
  const radians=(Number.isFinite(angle)?angle:0)*Math.PI/180;
  const horizontal=x*Math.cos(radians)-y*Math.sin(radians);
  const rotation=Math.hypot(...[r.alpha,r.beta,r.gamma].map(n=>Number.isFinite(n)?n:0));
- return {sample:{mag:Math.hypot(x,y,z),rotation,horizontal},previous:gravity};
+ return {sample:{mag:Math.hypot(x,y,z),rotation,horizontal,vertical:x*Math.sin(radians)+y*Math.cos(radians)},previous:gravity};
 }
 export function gesture(detector,sample,threshold,now,neutral=0,hand=1){
  const {mag,rotation,horizontal}=sample;
