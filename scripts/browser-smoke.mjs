@@ -59,7 +59,7 @@ try{
  await player.goto(base+'/?join='+sportsCode);await player.getByRole('button',{name:'Entrar en la sala',exact:true}).click();await player.locator('.code').waitFor();
  assert.equal(await host.getByRole('button',{name:'Empezar partido'}).isDisabled(),true);
  await tv.goto(base+'/sports.html?screen='+sportsCode);await tv.locator('.qr').waitFor();
- await host.locator('.person strong').filter({hasText:'Browser Player'}).first().waitFor();await host.getByRole('button',{name:'Empezar partido'}).click();
+ await host.locator('.person strong').filter({hasText:'Browser Player'}).first().waitFor();assert.equal(await host.getByRole('button',{name:'Empezar partido'}).isDisabled(),true);await request('/api/sports/'+sportsCode+'/ready',a.token,{ready:true});await request('/api/sports/'+sportsCode+'/ready',b.token,{ready:true});await host.getByRole('button',{name:'Empezar partido'}).click();
  await tv.locator('.court').waitFor();await host.bringToFront();
  assert.equal(await host.getByRole('button',{name:'GOLPEAR',exact:true}).count(),0);
  // Exercise real server two-gesture flow without relying on physical motion hardware in CI.

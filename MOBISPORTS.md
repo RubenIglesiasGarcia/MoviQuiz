@@ -7,3 +7,5 @@ Visual polish: articulated capsule athletes, team rings, instanced crowd, court 
 The server pauses the active match if the last external screen disconnects, and restores the clock with a short grace period on reconnect. TV graphics preload in the lobby.
 
 Motion-only match controller; sensor permission and calibration in lobby. Serve uses two distinct gestures (upward toss, then swing at height). Real tennis scoring (0/15/30/40/AD, games, deciding tie-break for short/full sets). Reuses actual MobiQuiz avatar factory and photo masks, including outfits/species. Smoothed velocity and pose transitions. Real-device gesture tuning remains necessary.
+
+First and second serve, double fault, pre-match controller readiness and continuous ball extrapolation through contact windows. CI sends synthetic API inputs; this does not establish real sensor performance.

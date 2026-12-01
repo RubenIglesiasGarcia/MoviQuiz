@@ -7,9 +7,9 @@ export function sampleSegment(s,t){t=clamp(t,0,s.seconds);const f=t/s.seconds;re
 export function sampleBall(ball,now){
  if(!ball?.path?.length)return ball?.held||null;let t=Math.max(0,(now-ball.start)/1000);
  for(const s of ball.path){if(t<=s.seconds)return sampleSegment(s,t);t-=s.seconds;}
- const s=ball.path[ball.path.length-1];return sampleSegment(s,s.seconds);
+ const s=ball.path[ball.path.length-1],end=s.b;const extra=Math.min(.55,Math.max(0,t));if(ball.fault)return {...end};const vy=s.vy-s.g*s.seconds;return {x:end.x+(end.x-s.a.x)/s.seconds*extra,y:Math.max(0,end.y+vy*extra-.5*s.g*extra*extra),z:end.z+(end.z-s.a.z)/s.seconds*extra};
 }
-export function toss(x,z){return [segment({x,y:1.15,z},{x,y:2.55,z},.84)];}
+export function toss(x,z){return [segment({x,y:1.15,z},{x,y:1.60,z},1.06)];}
 export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surface='hard',doubles=false,contact=null}){
  const s=surfaces[surface]||surfaces.hard,w=doubles?doublesWidth:singlesWidth;
  const effect=kind==='topspin'?1.18:kind==='slice'?.76:1;
