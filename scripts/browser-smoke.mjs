@@ -70,6 +70,8 @@ try{
  await new Promise(r=>setTimeout(r,Math.max(0,ball.at-Date.now())));
  const stroke=await request('/api/sports/'+sportsCode+'/hit',a.token,{ball:ball.id,style:'drive',power:.5,dir:0});assert.equal(stroke.ok,true);
  assert.equal(stroke.state.match.tennis.points[0],0);assert.equal(stroke.state.match.rally,1);
+ // Verify authenticated controller WebSocket, not just HTTP input.
+ const grant=await request('/api/sports/'+sportsCode+'/ticket',b.token,{});const wsResult=await player.evaluate(async({url,ticket,ball})=>{return new Promise((resolve,reject)=>{const ws=new WebSocket(url.replace(/^http/,'ws')+'?ticket='+ticket);const timer=setTimeout(()=>{ws.close();reject(Error('controller websocket timeout'));},4000);ws.onopen=()=>setTimeout(()=>ws.send(JSON.stringify({type:'hit',request:'ci-return',data:{ball:ball.id,power:.45,dir:0,style:'drive'}})),Math.max(0,ball.at-Date.now()));ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='hit-result'){clearTimeout(timer);ws.close();resolve(m);}};ws.onerror=()=>{clearTimeout(timer);reject(Error('controller websocket error'));};});},{url:base+'/api/sports/'+sportsCode+'/live',ticket:grant.ticket,ball:stroke.state.match.ball});assert.equal(wsResult.ok,true,JSON.stringify(wsResult));
  await tv.bringToFront();await tv.locator('.court[data-renderer="three"][data-physics="rapier"]').waitFor({timeout:20000});assert.equal(await tv.locator('.tv-tennis-overlay').textContent().then(s=>s.includes('RALLY')),false);assert.deepEqual(errors,[]);
  console.log('PASS: sports create, join, real Three.js frames, Rapier initialization and timed hit.');
  console.log('PASS: mobile home (5 sizes), lobby, 2 players, browser TV, 4 viewport sizes, real answer/reveal flow.');

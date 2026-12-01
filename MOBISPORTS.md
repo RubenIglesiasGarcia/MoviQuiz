@@ -31,3 +31,5 @@ Calibration records the gravity-axis sign when the controller is held sufficient
 Authoritative time-based player movement, limited speed and reach, mild rally fatigue, emergency stretches, CPU play styles, line tolerance and highlight capture. Plans are generated on strokes rather than writing 60 updates per second to storage.
 
 TV follows the same authoritative player plans. Added lateral strides, reach animations, different winning/losing reactions, clay bounce marks, slow-motion last-shot highlights with a side camera (toggleable), voice scoring if speech synthesis exists, and differentiated controller vibration. Replays are brief and do not replay the entire match; the deciding point currently goes directly to results.
+
+Authenticated, single-use short-lived controller tickets allow direct WebSocket hit messages with request acknowledgements, ping clock synchronization and HTTP fallback. Spectator sockets cannot submit hits. Browser regression includes an authenticated WebSocket return.
