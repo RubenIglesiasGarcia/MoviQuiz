@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {sensitivityThreshold,motionSample,gesture,peakGesture,detectToss,racketPose} from '../public/sports-motion.js';
+import {sensitivityThreshold,motionSample,gesture,peakGesture,detectToss,racketPose,detectServeStrike} from '../public/sports-motion.js';
 test('sensitivity and noisy calibration are bounded',()=>{assert.ok(sensitivityThreshold(0,'high')<sensitivityThreshold(0,'low'));assert.equal(sensitivityThreshold(100),24);});
 test('one continuous swing produces one event, another requires quiet',()=>{const d={},strong={mag:18,rotation:190,horizontal:9},quiet={mag:0,rotation:0,horizontal:0};assert.ok(gesture(d,strong,8,100));assert.equal(gesture(d,strong,8,600),null);gesture(d,quiet,8,650);gesture(d,quiet,8,740);assert.ok(gesture(d,strong,8,900));});
 test('gravity fallback ignores the first reading and invalid samples',()=>{const e={accelerationIncludingGravity:{x:1,y:2,z:9}};const first=motionSample(e);assert.equal(first.sample,null);assert.equal(motionSample(e,first.previous).sample.mag,0);assert.equal(motionSample({}).sample,null);});
@@ -14,3 +14,5 @@ test('small toss works in upright, sideways and flat grips but not idle noise',(
 test('racket orientation is relative to calibration and wraps compass angles',()=>{const p=racketPose({alpha:5,beta:30,gamma:15},{alpha:355,beta:0,gamma:0},0,-1);assert.ok(p.pitch>.5);assert.ok(p.yaw>0&&p.yaw<.2);assert.equal(p.hand,-1);assert.equal(racketPose({alpha:null},{}),null);});
 
 test('gentle and rotation-heavy gestures are detected without a large acceleration',()=>{const threshold=sensitivityThreshold(0);assert.ok(gesture({}, {mag:5.2,rotation:40,horizontal:4},threshold,100));assert.ok(gesture({}, {mag:1,rotation:200,horizontal:0,twist:170},threshold,100));});
+
+test('second serve gesture recognizes a gentle flick independently of toss',()=>{const lift=detectToss({}, {mag:3.2,rotation:0},5,100,.2);assert.ok(lift);const d={};const hit=detectServeStrike(d,{mag:2.9,rotation:35,horizontal:1.2},5,700,.2);assert.ok(hit);assert.ok(hit.power>=.32);assert.equal(detectServeStrike(d,{mag:3,rotation:100},5,720,.2),null);assert.ok(detectServeStrike({}, {mag:.5,rotation:130,horizontal:0,twist:100},5,800,.2));});

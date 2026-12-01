@@ -11,7 +11,9 @@ export function sampleBall(ball,now){
  for(const s of ball.path){if(t<=s.seconds)return sampleSegment(s,t);t-=s.seconds;}
  const s=ball.path[ball.path.length-1],end=s.b;const extra=Math.min(.55,Math.max(0,t));if(ball.fault)return {...end};if(ball.kind==='toss')return {x:end.x,y:Math.max(0,end.y+(s.vy-s.g*s.seconds)*extra-.5*s.g*extra*extra),z:end.z};const roll=(1-Math.exp(-extra*5))/5;return {x:end.x+(end.x-s.a.x)/s.seconds*roll,y:0,z:end.z+(end.z-s.a.z)/s.seconds*roll};
 }
-export function toss(x,z){return [segment({x,y:1.15,z},{x,y:1.60,z},1.06)];}
+// Arcade serve: slower gravity gives the player time to see the toss and swing.
+export const tossPeakMs=1000,tossWindowMs=650;
+export function toss(x,z){return [segment({x,y:1.15,z},{x,y:1.60,z},1.88,4.7)];}
 export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surface='hard',doubles=false,contact=null,spin=0,depth=.5,loft=0,fastServe=false}){
  const s=surfaces[surface]||surfaces.hard,w=doubles?doublesWidth:singlesWidth;
  const effect=kind==='topspin'?1.18:kind==='slice'?.76:1;
@@ -22,7 +24,7 @@ export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surfa
  let seconds=Math.max(kind==='serve'?.65:.68,travel*scale-power*(kind==='lob'?.18:.40)-quality*.13+(!['serve','lob','drop'].includes(kind)?loft*.14:0));
  // At good timing, arcade assistance keeps fast strokes just above the net.
  if(quality>.45&&kind!=='serve'){const f=Math.abs(start.z)/Math.max(.1,Math.abs(start.z)+Math.abs(bounce.z)),minTime=Math.sqrt(Math.max(0,2*(1.12-start.y*(1-f))/(gravity*effect*Math.max(.01,f*(1-f)))));seconds=Math.max(seconds,minTime+.035);}
- if(kind==='serve'&&quality>.7){const f=Math.abs(start.z)/Math.max(.1,Math.abs(start.z)+Math.abs(bounce.z));seconds=Math.max(seconds,Math.sqrt(Math.max(0,2*(1.08-start.y*(1-f))/(gravity*Math.max(.01,f*(1-f)))))+.025);}
+ if(kind==='serve'){const f=Math.abs(start.z)/Math.max(.1,Math.abs(start.z)+Math.abs(bounce.z));seconds=Math.max(seconds,Math.sqrt(Math.max(0,2*(1.26-start.y*(1-f))/(gravity*Math.max(.01,f*(1-f)))))+.065);}
  const first={...segment(start,bounce,seconds,gravity*effect),drag:.24,curve:clamp(spin,-1,1)*.52};
  let lo=0,hi=seconds;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(sampleSegment(first,mid).z*from>0)lo=mid;else hi=mid;}const crossing=(lo+hi)/2,net=sampleSegment(first,crossing);
  const netFault=net.y<.92,netClip=!netFault&&net.y<1.035;
