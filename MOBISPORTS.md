@@ -21,3 +21,5 @@ Court overhaul: air-drag and spin-curvature approximation, independent depth, fr
 Rapier 0.19.3 is lazily loaded on TV for non-scoring loose-ball collisions after a point, at 120 Hz with CCD, ground, net, posts and back walls. The deterministic server trajectory still decides legal shots and points; the optional module can fail without blocking gameplay. The separate Node test verifies a fast ball cannot tunnel through the court. No claim is made that the authoritative Worker runs Rapier.
 
 Free training option: solo CPU, unlimited exchanges without a points or games scoreboard, CPU feeds the next ball. Impact and bounce audio is aligned with the TV presentation clock and uses short filtered noise/transients rather than beeps.
+
+Browser regression checks the first actual Three.js rendered frame and Rapier initialization, not just the presence of the canvas. Canvas fallback remains available if a real device cannot run WebGL. This does not measure real TV frame rate or gesture fidelity.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=process.env.MQ_BASE_URL||'http://127.0.0.1:8787';
 for(let i=0;i<80;i++){try{if((await fetch(base+'/api/config')).ok)break;}catch{}if(i===79)throw Error('Local Worker did not start');await new Promise(r=>setTimeout(r,500));}
-const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--enable-unsafe-swiftshader']});
 const errors=[];
 async function request(path,token,data){const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});const result=await res.json();assert.ok(res.ok,JSON.stringify(result));return result;}
 async function page(token,viewport){const ctx=await browser.newContext({viewport,serviceWorkers:'block',reducedMotion:'reduce'});await ctx.addInitScript(t=>{delete Object.hasOwn;if(t)localStorage.setItem('mq.token',t);localStorage.setItem('mq.voice','off');localStorage.setItem('mq.graphics','low');},token);await ctx.route('**/www.gstatic.com/**',r=>r.abort());await ctx.route('**/accounts.google.com/**',r=>r.abort());const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));return p;}
@@ -70,7 +70,7 @@ try{
  await new Promise(r=>setTimeout(r,Math.max(0,ball.at-Date.now())));
  const stroke=await request('/api/sports/'+sportsCode+'/hit',a.token,{ball:ball.id,style:'drive',power:.5,dir:0});assert.equal(stroke.ok,true);
  assert.equal(stroke.state.match.tennis.points[0],0);assert.equal(stroke.state.match.rally,1);
- await player.bringToFront();assert.deepEqual(errors,[]);
- console.log('PASS: sports create, join, TV and timed hit.');
+ await tv.bringToFront();await tv.locator('.court[data-renderer="three"][data-physics="rapier"]').waitFor({timeout:20000});assert.equal(await tv.locator('.tv-tennis-overlay').textContent().then(s=>s.includes('RALLY')),false);assert.deepEqual(errors,[]);
+ console.log('PASS: sports create, join, real Three.js frames, Rapier initialization and timed hit.');
  console.log('PASS: mobile home (5 sizes), lobby, 2 players, browser TV, 4 viewport sizes, real answer/reveal flow.');
 }finally{await browser.close();}
