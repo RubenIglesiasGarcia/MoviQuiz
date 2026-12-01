@@ -15,12 +15,13 @@ export function validLineup(players,settings,lineup){
  return ids.every(id=>lineup.flat().includes(id)&&!(lineup[0].includes(id)&&lineup[1].includes(id)));
 }
 export function newMatch(players,goal=7,now=Date.now(),options={}){
- const settings=normalizeSettings({...options,format:options.format??(players.length>2?'doubles':'singles')});
- const lineup=options.lineup??defaultLineup(players,settings.format);
+ const practice=goal===0;if(practice&&players.length!==1)throw Error('El entrenamiento libre es individual.');
+ const settings=normalizeSettings({...options,format:practice?'singles':options.format??(players.length>2?'doubles':'singles')});
+ const lineup=practice?defaultLineup(players,'singles'):options.lineup??defaultLineup(players,settings.format);
  if(!players.length||!validLineup(players,settings,lineup))throw Error('Todos los jugadores deben tener un personaje en un solo equipo.');
  const slots={},teams=lineup.map((team,t)=>team.map((owner,i)=>{const slot='slot-'+t+'-'+i,p=players.find(p=>p.id===owner);slots[slot]={id:slot,owner:owner||null,name:p?p.name||p.id:'CPU '+(t*2+i+1),avatar:p?.avatar||{},team:t,index:i};return slot;}));
- const m={teams,slots,settings,goal:[1,3,6].includes(goal)?goal:3,tennis:newScore(goal),score:[0,0],phase:'play',rally:0,record:0,seq:0,serve:0,last:null,stats:[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}],bestRally:0};
- serve(m,now);return m;
+ const m={teams,slots,settings,goal:[0,1,3,6].includes(goal)?goal:3,practice,tennis:newScore(goal),score:[0,0],phase:'play',rally:0,record:0,seq:0,serve:0,last:null,stats:[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}],bestRally:0};
+ if(practice)m.tennis.server=1;serve(m,now);return m;
 }
 function receiver(m,team,x){const t=m.teams[team];return t.length===1?t[0]:t[x<0?0:1];}
 function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8,contact=null,spin=0,depth=.5){
@@ -42,7 +43,7 @@ function startToss(m,now){const b=m.ball;flight(m,b.to,b.to,b.x1,b.x1,now,'toss'
 function deadBall(b,now){if(!b?.path?.length)return null;let t=Math.max(0,((b.fault?Math.min(now,b.at-22):now)-b.start)/1000),segment=b.path[0];for(const s of b.path){segment=s;if(t<=s.seconds)break;t-=s.seconds;}const v=segmentVelocity(segment,t),p=sampleBall(b,b.fault?Math.min(now,b.at-22):now);if(!p)return null;return {key:b.id,at:now,p,v:{x:v.x*.72,y:v.y*.72,z:v.z*.72}};}
 function serviceFault(m,now,reason='Falta de saque'){if(!m.secondServe){m.last={team:m.serve,reason:'Primer saque fallado · segundo saque',at:now,serviceFault:true,deadBall:deadBall(m.ball,now)};m.ball=null;m.phase='point';m.next=now+1000;m.retryServe=true;return;}point(m,1-m.serve,'Doble falta',now);}
 function point(m,team,reason,now){
- const result=awardPoint(m.tennis,team);m.score=m.tennis.games.slice();m.record=Math.max(m.record,m.rally);
+ const result=m.practice?'point':awardPoint(m.tennis,team);if(m.practice)m.tennis.server=1;m.score=m.tennis.games.slice();m.record=Math.max(m.record,m.rally);
  m.stats??=[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}];m.stats[team].winners++;if(['Red','Fuera','Falta de saque','Doble falta'].includes(reason))m.stats[1-team].faults++;
  m.last={team,reason,at:now,point:true,game:result!=='point',deadBall:deadBall(m.ball,now)};m.ball=null;m.phase=result==='match'?'finished':'point';m.next=now+(result==='game'?2100:1250);
 }
