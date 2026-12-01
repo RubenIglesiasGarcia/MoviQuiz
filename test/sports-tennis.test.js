@@ -13,3 +13,5 @@ test('CPU responds without a controller and progresses a rally',()=>{const m=new
 test('ballistic path bounces, surfaces change rebound and out is detected',()=>{const args={from:-1,to:1,x0:0,x1:.2,kind:'lob',power:.4,quality:.8};const a=trajectory({...args,surface:'hard'}),b=trajectory({...args,surface:'grass'});assert.equal(a.fault,null);assert.equal(a.path[0].b.y,0);assert.notEqual(a.path[1].b.y,b.path[1].b.y);assert.equal(trajectory({...args,x1:1.1}).fault,'Fuera');const p=sampleBall({start:0,path:a.path},500);assert.ok(p.y>0&&Number.isFinite(p.z));});
 
 test('new trajectory starts at the actual previous contact position',()=>{const m=newMatch(players.slice(0,2),7,1000),b=m.ball,contact=sampleBall(b,b.at);assert.ok(swing(m,'a',{ball:b.id,power:.5,dir:0},b.at).ok);assert.deepEqual(m.ball.path[0].a,contact);});
+
+test('perfect strokes and faults update match statistics',()=>{const m=newMatch(players.slice(0,2),7,1000),b=m.ball;assert.equal(swing(m,'a',{ball:b.id,power:.5,dir:0},b.at).ok,true);assert.equal(m.stats[0].perfect,1);advance(m,due(m));assert.equal(m.stats[0].winners,1);});

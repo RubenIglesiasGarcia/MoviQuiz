@@ -16,7 +16,7 @@ export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surfa
  const start=contact&&[contact.x,contact.y,contact.z].every(Number.isFinite)?{x:contact.x,y:Math.max(.15,contact.y),z:contact.z}:{x:x0*w,y:kind==='smash'?2.35:kind==='volley'?1.35:1.08,z:from*9.5};
  const bounce={x:x1*w,y:0,z:to*(kind==='volley'?5.8:kind==='lob'?8.1:7.6)};
  const travel=kind==='lob'?2.1:kind==='slice'?1.73:kind==='smash'?1.16:kind==='volley'?1.35:1.64;
- const seconds=Math.max(1.02,travel-power*.22-quality*.08);
+ const seconds=Math.max(.94,travel-power*.30-quality*.13);
  const first=segment(start,bounce,seconds,gravity*effect);
  const net=sampleSegment(first,seconds*Math.abs(start.z)/(Math.abs(start.z)+Math.abs(bounce.z)));
  const netFault=net.y<.92;

@@ -17,7 +17,7 @@ export function newMatch(players,goal=7,now=Date.now(),options={}){
  const lineup=options.lineup??defaultLineup(players,settings.format);
  if(!players.length||!validLineup(players,settings,lineup))throw Error('Todos los jugadores deben tener un personaje en un solo equipo.');
  const slots={},teams=lineup.map((team,t)=>team.map((owner,i)=>{const slot='slot-'+t+'-'+i,p=players.find(p=>p.id===owner);slots[slot]={id:slot,owner:owner||null,name:p?p.name||p.id:'CPU '+(t*2+i+1),avatar:p?.avatar||{},team:t,index:i};return slot;}));
- const m={teams,slots,settings,goal:[5,7,11].includes(goal)?goal:7,score:[0,0],phase:'play',rally:0,record:0,seq:0,serve:0,last:null};
+ const m={teams,slots,settings,goal:[5,7,11].includes(goal)?goal:7,score:[0,0],phase:'play',rally:0,record:0,seq:0,serve:0,last:null,stats:[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}],bestRally:0};
  serve(m,now);return m;
 }
 function receiver(m,team,x){const t=m.teams[team];return t.length===1?t[0]:t[x<0?0:1];}
@@ -30,7 +30,7 @@ function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8,contact=null){
  m.ball=b;m.phase='play';
 }
 function serve(m,now){const side=m.serve?1:-1,total=m.score[0]+m.score[1],turn=Math.floor(total/4)%2,x=m.teams[m.serve].length===2?(turn?.55:-.55):(total%2?.55:-.55);m.rally=0;flight(m,side,side,x,x,now+1800,'serve');}
-function point(m,team,reason,now){m.score[team]++;m.record=Math.max(m.record,m.rally);m.last={team,reason,at:now};m.ball=null;m.phase=m.score[team]>=m.goal&&(m.score[team]-m.score[1-team]>=2||m.score[team]>=m.goal+5)?'finished':'point';m.next=now+1800;m.serve=Math.floor((m.score[0]+m.score[1])/2)%2;}
+function point(m,team,reason,now){m.score[team]++;m.record=Math.max(m.record,m.rally);m.stats??=[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}];m.stats[team].winners++;if(['Red','Fuera','Falta de saque'].includes(reason))m.stats[1-team].faults++;m.last={team,reason,at:now,point:true};m.ball=null;m.phase=m.score[team]>=m.goal&&(m.score[team]-m.score[1-team]>=2||m.score[team]>=m.goal+5)?'finished':'point';m.next=now+1800;m.serve=Math.floor((m.score[0]+m.score[1])/2)%2;}
 export function advance(m,now){
  if(m.phase==='point'&&now>=m.next){serve(m,now);return true;}
  if(m.phase!=='play')return false;
@@ -47,8 +47,8 @@ function hit(m,slot,input,when,now){
  if(kind==='smash'&&b.kind!=='lob'&&b.kind!=='serve')kind='drive';
  const labels={topspin:'Liftado',slice:'Cortado',lob:'Globo',volley:'Volea',smash:'Remate',drive:'Derecha / revés'};
  m.rally++;m.record=Math.max(m.record,m.rally);
- m.last={team:b.team,player:slot,x:b.x1,reason:quality>.78?'¡Golpe perfecto! · '+labels[kind]:labels[kind],at:now};
- const x=clamp(dir*(quality<.19&&power>.77?1.19:.76)+b.x1*.12,-1.15,1.15);
+ m.stats??=[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}];if(quality>.78)m.stats[b.team].perfect++;m.last={team:b.team,player:slot,x:b.x1,quality,kind,reason:quality>.78?'¡Golpe perfecto! · '+labels[kind]:labels[kind],at:now};
+ const x=clamp(dir*(quality<.23&&power>.77?1.19:.91)+b.x1*.12,-1.15,1.15);
  const contact=sampleBall(b,when);flight(m,b.to,-b.to,b.x1,x,now+70,kind,power,quality,contact);return {ok:true,reason:m.last.reason};
 }
 export function swing(m,id,input,now){const b=m.ball;if(m.phase!=='play'||!b||b.fault||input?.ball!==b.id||!id||b.target!==id)return {ok:false,reason:'Espera tu turno'};return hit(m,b.slot,input,now-clamp(Number.isFinite(input.lag)?input.lag:0,0,graceMs),now);}
