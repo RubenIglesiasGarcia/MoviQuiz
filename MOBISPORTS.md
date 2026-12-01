@@ -33,3 +33,5 @@ Authoritative time-based player movement, limited speed and reach, mild rally fa
 TV follows the same authoritative player plans. Added lateral strides, reach animations, different winning/losing reactions, clay bounce marks, slow-motion last-shot highlights with a side camera (toggleable), voice scoring if speech synthesis exists, and differentiated controller vibration. Replays are brief and do not replay the entire match; the deciding point currently goes directly to results.
 
 Authenticated, single-use short-lived controller tickets allow direct WebSocket hit messages with request acknowledgements, ping clock synchronization and HTTP fallback. Spectator sockets cannot submit hits. Browser regression includes an authenticated WebSocket return.
+
+Separate per-account Sports durable-object profiles with idempotent match results, XP, wins, personal shot stats and recent results. Night and sunset arena lighting unlock at levels 3 and 5. Solo practice supports free, aim, power and serve drills. No D1 migrations or quiz-profile changes. Guest progression follows the guest account/session.
