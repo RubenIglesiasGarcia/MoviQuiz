@@ -8,3 +8,5 @@ test('tactical CPU varies play when opponent is deep or near net',()=>{const b={
 test('recognizes match points and deuce',()=>{assert.equal(matchPressure({points:[3,2],games:[0,0],goal:1,server:0}),'BOLA DE PARTIDO');assert.equal(matchPressure({points:[4,4],games:[0,0],goal:3}),'IGUALES');});
 
 test('CPU exploits repeated late timing and changes pace against early contact',()=>{const b={team:1,to:1,slot:'c',contact:{x:0,z:9},kind:'drive'},m={slots:{c:{cpuStyle:'defensive'}},teams:[['a'],['c']],telemetry:{patterns:[{count:8,late:7},{}]}};assert.equal(tacticalAim(b,m,3,.8).style,'drive');m.telemetry.patterns[0]={count:8,early:7};assert.equal(tacticalAim(b,m,3,.8).style,'lob');});
+
+test('best of three match point is the second game, not the third',()=>{assert.equal(matchPressure({target:2,goal:3,points:[3,2],games:[1,1],server:1}),'BOLA DE PARTIDO');});
