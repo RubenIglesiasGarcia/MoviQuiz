@@ -1,6 +1,6 @@
 import {volleyContact,selectContact,cpuAim} from './public/sports-court.js';
 import {newScore,awardPoint} from './public/sports-score.js';
-import {clamp,trajectory,toss,sampleBall,surfaces,singlesWidth,doublesWidth} from './public/sports-physics.js';
+import {clamp,trajectory,toss,sampleBall,segmentVelocity,surfaces,singlesWidth,doublesWidth} from './public/sports-physics.js';
 export {clamp};
 export const windowMs=310,graceMs=170;
 export const levels=['Muy fácil','Fácil','Normal','Difícil','Experto'];
@@ -39,11 +39,12 @@ function serve(m,now,second=false){
  if(!target)m.ball.cpuAt=now+1200;
 }
 function startToss(m,now){const b=m.ball;flight(m,b.to,b.to,b.x1,b.x1,now,'toss');m.ball.slot=b.slot;m.ball.target=b.target;}
-function serviceFault(m,now,reason='Falta de saque'){if(!m.secondServe){m.last={team:m.serve,reason:'Primer saque fallado · segundo saque',at:now,serviceFault:true};m.ball=null;m.phase='point';m.next=now+1000;m.retryServe=true;return;}point(m,1-m.serve,'Doble falta',now);}
+function deadBall(b,now){if(!b?.path?.length)return null;let t=Math.max(0,((b.fault?Math.min(now,b.at-22):now)-b.start)/1000),segment=b.path[0];for(const s of b.path){segment=s;if(t<=s.seconds)break;t-=s.seconds;}const v=segmentVelocity(segment,t),p=sampleBall(b,b.fault?Math.min(now,b.at-22):now);if(!p)return null;return {key:b.id,at:now,p,v:{x:v.x*.72,y:v.y*.72,z:v.z*.72}};}
+function serviceFault(m,now,reason='Falta de saque'){if(!m.secondServe){m.last={team:m.serve,reason:'Primer saque fallado · segundo saque',at:now,serviceFault:true,deadBall:deadBall(m.ball,now)};m.ball=null;m.phase='point';m.next=now+1000;m.retryServe=true;return;}point(m,1-m.serve,'Doble falta',now);}
 function point(m,team,reason,now){
  const result=awardPoint(m.tennis,team);m.score=m.tennis.games.slice();m.record=Math.max(m.record,m.rally);
  m.stats??=[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}];m.stats[team].winners++;if(['Red','Fuera','Falta de saque','Doble falta'].includes(reason))m.stats[1-team].faults++;
- m.last={team,reason,at:now,point:true,game:result!=='point'};m.ball=null;m.phase=result==='match'?'finished':'point';m.next=now+(result==='game'?2100:1250);
+ m.last={team,reason,at:now,point:true,game:result!=='point',deadBall:deadBall(m.ball,now)};m.ball=null;m.phase=result==='match'?'finished':'point';m.next=now+(result==='game'?2100:1250);
 }
 export function pauseMatch(m,now){if(!m||m.phase==='finished'||m.pausedAt!=null)return false;m.pausedAt=now;return true;}
 export function resumeMatch(m,now){if(!m||m.pausedAt==null)return false;const dt=Math.max(0,now-m.pausedAt)+1200;if(m.ball){m.ball.start+=dt;m.ball.at+=dt;if(Number.isFinite(m.ball.cpuAt))m.ball.cpuAt+=dt;if(Number.isFinite(m.ball.secondBounceAt))m.ball.secondBounceAt+=dt;if(m.ball.intercept){m.ball.intercept.at+=dt;if(Number.isFinite(m.ball.intercept.cpuAt))m.ball.intercept.cpuAt+=dt;}}if(Number.isFinite(m.next))m.next+=dt;if(m.last)m.last.at+=dt;delete m.pausedAt;return true;}

@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-await build({entryPoints:['src/ui.js','src/character3d.js','src/room-qr.js','src/sports-3d.js'],bundle:true,minify:true,format:'esm',outdir:'public/generated',assetNames:'fonts/[name]-[hash]',loader:{'.woff2':'file','.woff':'file'},target:['es2020'],logLevel:'info'});
+await build({entryPoints:['src/ui.js','src/character3d.js','src/room-qr.js','src/sports-3d.js','src/sports-rapier.js'],bundle:true,minify:true,format:'esm',outdir:'public/generated',assetNames:'fonts/[name]-[hash]',loader:{'.woff2':'file','.woff':'file'},target:['es2020'],logLevel:'info'});
 
 import {resolve} from 'node:path';
 const compatBanner="if(typeof Object.hasOwn!=='function')Object.defineProperty(Object,'hasOwn',{configurable:true,writable:true,value:function(o,k){return Object.prototype.hasOwnProperty.call(o,k)}});";

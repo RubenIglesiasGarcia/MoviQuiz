@@ -17,3 +17,5 @@ Live TV presentation no longer displays the rally counter or repetitive return/q
 Missed returns keep moving through the actual second bounce before awarding the point; bounce audio follows the presentation clock.
 
 Court overhaul: air-drag and spin-curvature approximation, independent depth, front-player volley interception before the bounce, baseline fallback, CPU targeting, contact-time racket pose assist, and a closer camera. The authoritative simulation remains deterministic JavaScript; this avoids introducing a second source of truth.
+
+Rapier 0.19.3 is lazily loaded on TV for non-scoring loose-ball collisions after a point, at 120 Hz with CCD, ground, net, posts and back walls. The deterministic server trajectory still decides legal shots and points; the optional module can fail without blocking gameplay. The separate Node test verifies a fast ball cannot tunnel through the court. No claim is made that the authoritative Worker runs Rapier.
