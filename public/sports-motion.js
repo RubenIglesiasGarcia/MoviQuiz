@@ -28,5 +28,5 @@ export function gesture(detector,sample,threshold,now,neutral=0,hand=1){
  detector.latched=true;detector.quietSince=null;
  if(now-(detector.last??-Infinity)<220)return null;
  detector.last=now;
- return {power:clamp((mag-neutral)/22,.15,1),dir:clamp(horizontal*hand/Math.max(5,mag*.75),-1,1)};
+ const vertical=Number.isFinite(sample.vertical)?sample.vertical:0;return {power:clamp((mag-neutral)/20+rotation/1800,.15,1),dir:clamp(horizontal/Math.max(4,mag*.68),-1,1),stroke:horizontal*hand<0?'backhand':'forehand',vertical:clamp(vertical/Math.max(4,mag),-1,1)};
 }

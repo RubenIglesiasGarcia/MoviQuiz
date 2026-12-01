@@ -5,3 +5,5 @@ Separate tennis rooms, 1–4 human players, automatic CPU filling, selectable in
 Visual polish: articulated capsule athletes, team rings, instanced crowd, court lighting, ball trail and shadow, follow-through and point celebrations, broadcast scoreboard, synthesized sound effects (TV may need user activation), and match statistics. Controller requests screen wake lock where available. Browser test selects the visible roster rather than hidden lineup options.
 
 The server pauses the active match if the last external screen disconnects, and restores the clock with a short grace period on reconnect. TV graphics preload in the lobby.
+
+Motion-only match controller; sensor permission and calibration in lobby. Serve uses two distinct gestures (upward toss, then swing at height). Real tennis scoring (0/15/30/40/AD, games, deciding tie-break for short/full sets). Reuses actual MobiQuiz avatar factory and photo masks, including outfits/species. Smoothed velocity and pose transitions. Real-device gesture tuning remains necessary.

@@ -60,10 +60,17 @@ try{
  assert.equal(await host.getByRole('button',{name:'Empezar partido'}).isDisabled(),true);
  await tv.goto(base+'/sports.html?screen='+sportsCode);await tv.locator('.qr').waitFor();
  await host.locator('.person strong').filter({hasText:'Browser Player'}).first().waitFor();await host.getByRole('button',{name:'Empezar partido'}).click();
- await tv.locator('.court').waitFor();await host.bringToFront();await host.locator('.hit.good').waitFor({timeout:10000});
- const hitResponse=host.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/hit'));
- await host.locator('.hit').click();assert.equal((await (await hitResponse).json()).ok,true);
- await player.bringToFront();await player.locator('.hit[data-turn="true"]').waitFor({timeout:10000});assert.deepEqual(errors,[]);
+ await tv.locator('.court').waitFor();await host.bringToFront();
+ assert.equal(await host.getByRole('button',{name:'GOLPEAR',exact:true}).count(),0);
+ // Exercise real server two-gesture flow without relying on physical motion hardware in CI.
+ const snapshot=async()=> (await (await fetch(base+'/api/sports/'+sportsCode+'/state')).json()).state;
+ let s=await snapshot(),ball=s.match.ball;
+ await new Promise(r=>setTimeout(r,Math.max(0,ball.start-Date.now()+70)));
+ const launch=await request('/api/sports/'+sportsCode+'/hit',a.token,{ball:ball.id,style:'toss',power:.3,dir:0});assert.equal(launch.ok,true);ball=launch.state.match.ball;
+ await new Promise(r=>setTimeout(r,Math.max(0,ball.at-Date.now())));
+ const stroke=await request('/api/sports/'+sportsCode+'/hit',a.token,{ball:ball.id,style:'drive',power:.5,dir:0});assert.equal(stroke.ok,true);
+ assert.equal(stroke.state.match.tennis.points[0],0);assert.equal(stroke.state.match.rally,1);
+ await player.bringToFront();assert.deepEqual(errors,[]);
  console.log('PASS: sports create, join, TV and timed hit.');
  console.log('PASS: mobile home (5 sizes), lobby, 2 players, browser TV, 4 viewport sizes, real answer/reveal flow.');
 }finally{await browser.close();}
