@@ -90,5 +90,18 @@ try{
  for(const member of [a,b,third])await request('/api/sports/'+cupCode+'/ready',member.token,{ready:true,hand:1});
  const launchedCup=await request('/api/sports/'+cupCode+'/start',a.token,{});assert.equal(launchedCup.state.tournament.fixtures.length,3);assert.equal(launchedCup.state.match.settings.format,'singles');assert.equal(Object.values(launchedCup.state.match.slots).length,2);await spectator.getByText('Estás de espectador. Sigue el partido en la televisión.',{exact:true}).waitFor();await spectator.locator('.tournament-row').first().waitFor();assert.equal(await spectator.locator('.tournament-row').count(),3);assert.deepEqual(errors,[]);
  console.log('PASS: round-robin tennis tournament creation, active fixture and spectator UI.');
+ // Expert-only legendary rival: verify the actual 3D character and intro, not just its name.
+ const boss=await request('/api/sports',a.token,{goal:1,format:'singles',difficulty:'Experto'}),bossCode=boss.state.code;
+ await tv.goto(base+'/sports.html?screen='+bossCode);await tv.locator('.qr').waitFor();
+ await tv.getByText('Matt · CPU',{exact:true}).waitFor();
+ await request('/api/sports/'+bossCode+'/ready',a.token,{ready:true,hand:1});
+ const startedBoss=await request('/api/sports/'+bossCode+'/start',a.token,{});
+ assert.equal(Object.values(startedBoss.state.match.slots).filter(s=>s.cpuStyle==='legend').length,1);
+ await tv.locator('.matt-banner').waitFor({state:'visible'});
+ await tv.locator('.court[data-renderer="three"][data-legend="Matt"],.court[data-render-error]').waitFor({timeout:20000});
+ assert.equal(await tv.locator('.court').getAttribute('data-render-error'),null);
+ assert.equal(await tv.locator('.court').getAttribute('data-legend'),'Matt');
+ assert.deepEqual(errors,[]);
+ console.log('PASS: expert legendary Matt avatar and TV introduction.');
  console.log('PASS: mobile home (5 sizes), lobby, 2 players, browser TV, 4 viewport sizes, real answer/reveal flow.');
 }finally{await browser.close();}
