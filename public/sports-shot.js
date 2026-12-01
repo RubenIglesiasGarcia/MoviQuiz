@@ -29,6 +29,7 @@ export function shotProfile(input,ball,quality,delta,kind){
  let x=clamp(-dir*(.88+Math.max(0,.60-precision)*1.12*power)+drift+ball.x1*.045,-1.16,1.16);
  // Service box is diagonal and uses the singles width even in doubles.
  if(kind==='serve'){const side=ball.x1<0?1:-1;const ratio=.48+(-dir*side)*.36+Math.sign(delta)*.23*(1-precision)*power;x=side*clamp(ratio,.08,.97);}
- const fastServe=kind==='serve'&&precision>=.88&&power>=.73;
- return {power:energy,x,spin:spin*(.50+.50*precision),depth,loft,fastServe};
+ const serveStyle=kind==='serve'?(loft>.32?'kick':Math.abs(spin)>.42?'slice':'flat'):null;
+ const fastServe=kind==='serve'&&serveStyle==='flat'&&precision>=.88&&power>=.73;
+ return {power:energy,x,spin:spin*(.50+.50*precision),depth,loft,fastServe,serveStyle};
 }
