@@ -3665,9 +3665,54 @@ const cristinaPack={
       ],
       "correct": 1,
       "seconds": 25
+    },
+    {
+      "id": "cumple-cristina-16",
+      "category": "Cumple de Cristina",
+      "mode": "choice",
+      "difficulty": "Media",
+      "prompt": "¿Cuáles son los apellidos de Cristina?",
+      "options": [
+        "Tirado Menéndez",
+        "Tirado Méndez",
+        "Tirado Mendoza",
+        "Tirados Méndez"
+      ],
+      "correct": 1,
+      "seconds": 25
+    },
+    {
+      "id": "cumple-cristina-17",
+      "category": "Cumple de Cristina",
+      "mode": "choice",
+      "difficulty": "Media",
+      "prompt": "¿Cuál es la fecha exacta de nacimiento de Cristina?",
+      "options": [
+        "13/12/1995",
+        "12/12/1996",
+        "13/12/1997",
+        "13/12/1996"
+      ],
+      "correct": 3,
+      "seconds": 25
+    },
+    {
+      "id": "cumple-cristina-18",
+      "category": "Cumple de Cristina",
+      "mode": "choice",
+      "difficulty": "Media",
+      "prompt": "¿En qué artista se inspiró Cristina para elegir su nombre de Instagram, cdelirous_?",
+      "options": [
+        "Ed Sheeran",
+        "David Guetta",
+        "Auryn",
+        "One Direction"
+      ],
+      "correct": 1,
+      "seconds": 25
     }
   ],
-  "updated": 1795955201485
+  "updated": 1796154960000
 };
 const entries=[{id:"6d656d657332303236313131",title:"Memes e Internet",description:"Memes clásicos, cultura de Internet y tendencias de 2026.",art:"memes",questions},...themes,...nostalgiaPacks,cristinaPack];
 const keys={'6d656d657332303236313131':'memes','706f6b656d6f6e3030303031':'pokemon','646967696d6f6e3030303031':'digimon','766f6c6579626f6c30303031':'volley','656c656374726f6e69636131':'electro','6368616d70696f6e73303031':'champions'};
