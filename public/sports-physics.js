@@ -11,22 +11,26 @@ export function sampleBall(ball,now){
  const s=ball.path[ball.path.length-1],end=s.b;const extra=Math.min(.55,Math.max(0,t));if(ball.fault)return {...end};if(ball.kind==='toss')return {x:end.x,y:Math.max(0,end.y+(s.vy-s.g*s.seconds)*extra-.5*s.g*extra*extra),z:end.z};const roll=(1-Math.exp(-extra*5))/5;return {x:end.x+(end.x-s.a.x)/s.seconds*roll,y:0,z:end.z+(end.z-s.a.z)/s.seconds*roll};
 }
 export function toss(x,z){return [segment({x,y:1.15,z},{x,y:1.60,z},1.06)];}
-export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surface='hard',doubles=false,contact=null,spin=0,depth=.5}){
+export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surface='hard',doubles=false,contact=null,spin=0,depth=.5,loft=0,fastServe=false}){
  const s=surfaces[surface]||surfaces.hard,w=doubles?doublesWidth:singlesWidth;
  const effect=kind==='topspin'?1.18:kind==='slice'?.76:1;
  const start=contact&&[contact.x,contact.y,contact.z].every(Number.isFinite)?{x:contact.x,y:Math.max(.15,contact.y),z:contact.z}:{x:x0*w,y:kind==='smash'?2.35:kind==='volley'?1.35:1.08,z:from*9.5};
- const bounce={x:x1*w,y:0,z:to*(kind==='serve'?5.6:kind==='volley'?5.4+depth*1.6:kind==='lob'?7.7+depth:6.5+depth*3.2)};
- const travel=kind==='serve'?1.35:kind==='lob'?1.78:kind==='slice'?1.60:kind==='smash'?1.16:kind==='volley'?1.30:1.49;
- const seconds=Math.max(.94,travel-power*.30-quality*.13);
+ const bounce={x:x1*(kind==='serve'?singlesWidth:w),y:0,z:to*(kind==='serve'?4.8+depth*.95:kind==='drop'?2.0+depth*1.4:kind==='volley'?5.4+depth*1.6:kind==='lob'?7.7+depth:5.7+depth*4.4)};
+ const travel=kind==='serve'?(fastServe?.94:1.40):kind==='lob'?2.30+Math.max(0,loft)*.40:kind==='drop'?1.55:kind==='slice'?1.60:kind==='smash'?1.22:kind==='volley'?1.37:1.57;
+ const distance=Math.hypot(bounce.x-start.x,bounce.z-start.z),scale=clamp(distance/16,.55,1.24);
+ let seconds=Math.max(kind==='serve'?.65:.68,travel*scale-power*(kind==='lob'?.18:.40)-quality*.13+(!['serve','lob','drop'].includes(kind)?loft*.14:0));
+ // At good timing, arcade assistance keeps fast strokes just above the net.
+ if(quality>.45&&kind!=='serve'){const f=Math.abs(start.z)/Math.max(.1,Math.abs(start.z)+Math.abs(bounce.z)),minTime=Math.sqrt(Math.max(0,2*(1.12-start.y*(1-f))/(gravity*effect*Math.max(.01,f*(1-f)))));seconds=Math.max(seconds,minTime+.035);}
+ if(kind==='serve'&&quality>.7){const f=Math.abs(start.z)/Math.max(.1,Math.abs(start.z)+Math.abs(bounce.z));seconds=Math.max(seconds,Math.sqrt(Math.max(0,2*(1.08-start.y*(1-f))/(gravity*Math.max(.01,f*(1-f)))))+.025);}
  const first={...segment(start,bounce,seconds,gravity*effect),drag:.24,curve:clamp(spin,-1,1)*.52};
  let lo=0,hi=seconds;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(sampleSegment(first,mid).z*from>0)lo=mid;else hi=mid;}const crossing=(lo+hi)/2,net=sampleSegment(first,crossing);
  const netFault=net.y<.92;
  const out=Math.abs(bounce.x)>w||Math.abs(bounce.z)>halfLength;
  if(netFault){const end={...net,z:0};return {path:[segment(start,end,Math.max(.01,crossing),gravity*effect)],fault:'Red',duration:crossing};}
  if(out)return {path:[first],fault:'Fuera',duration:seconds};
- const impact=first.vy-first.g*seconds,up=Math.abs(impact)*s.bounce*(kind==='slice'?.76:1);
- const velocity=segmentVelocity(first,seconds),vx=velocity.x*s.grip,vz=velocity.z*s.grip;
- const secondBounce=2*up/gravity;
+ const impact=first.vy-first.g*seconds,up=Math.abs(impact)*s.bounce*(kind==='drop'?.36:kind==='slice'?.76:1);
+ const velocity=segmentVelocity(first,seconds),vx=velocity.x*s.grip*(kind==='drop'?.43:1),vz=velocity.z*s.grip*(kind==='drop'?.43:1);
+ const secondBounce=Math.max(.14,2*up/gravity);
  const dt=Math.min(secondBounce*.60,clamp((9.5-Math.abs(bounce.z))/Math.max(3,Math.abs(vz)),.23,.56));
  const end={x:bounce.x+vx*dt,y:up*dt-gravity*dt*dt/2,z:bounce.z+vz*dt};
  const landing={x:bounce.x+vx*secondBounce,y:0,z:bounce.z+vz*secondBounce};

@@ -23,3 +23,5 @@ Rapier 0.19.3 is lazily loaded on TV for non-scoring loose-ball collisions after
 Free training option: solo CPU, unlimited exchanges without a points or games scoreboard, CPU feeds the next ball. Impact and bounce audio is aligned with the TV presentation clock and uses short filtered noise/transients rather than beeps.
 
 Browser regression checks the first actual Three.js rendered frame and Rapier initialization, not just the presence of the canvas. Canvas fallback remains available if a real device cannot run WebGL. This does not measure real TV frame rate or gesture fidelity.
+
+Expanded gesture mapping: weighted 3-axis acceleration and rotation, direction/loft/depth/spin profiles, timing-dependent energy and placement, drop shots, higher lobs, diagonal service-box targeting and a high-energy fast serve with a distinct trail. Physical motion calibration still requires device testing.
