@@ -30,3 +30,18 @@ export function gesture(detector,sample,threshold,now,neutral=0,hand=1){
  detector.last=now;
  const vertical=Number.isFinite(sample.vertical)?sample.vertical:0;return {power:clamp((mag-neutral)/20+rotation/1800,.15,1),dir:clamp(horizontal/Math.max(4,mag*.68),-1,1),stroke:horizontal*hand<0?'backhand':'forehand',vertical:clamp(vertical/Math.max(4,mag),-1,1)};
 }
+
+// Capture a short acceleration peak instead of using the first threshold crossing.
+// The quiet latch remains independent of the sampling buffer.
+export function peakGesture(detector,sample,threshold,now,neutral=0,hand=1){
+ if(!detector.peak){
+  if(detector.latched){gesture(detector,sample,threshold,now,neutral,hand);return null;}
+  if(!(sample.mag>=threshold||sample.rotation>185&&sample.mag>Math.max(3,threshold*.42)))return null;
+  detector.peak={at:now,best:sample,x:0,y:0,weight:0};
+ }
+ const p=detector.peak,w=Math.max(1,sample.mag);p.x+=sample.horizontal*w;p.y+=(sample.vertical||0)*w;p.weight+=w;if(sample.mag>p.best.mag)p.best=sample;
+ if(now-p.at<36)return null;
+ delete detector.peak;const strongest={...p.best,horizontal:p.x/p.weight,vertical:p.y/p.weight};
+ const result=gesture(detector,strongest,threshold,now,neutral,hand);
+ return result?{...result,delay:Math.min(90,now-p.at)}:null;
+}
