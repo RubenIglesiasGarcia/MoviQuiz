@@ -1,3 +1,4 @@
+import {volleyContact,selectContact,cpuAim} from './public/sports-court.js';
 import {newScore,awardPoint} from './public/sports-score.js';
 import {clamp,trajectory,toss,sampleBall,surfaces,singlesWidth,doublesWidth} from './public/sports-physics.js';
 export {clamp};
@@ -22,12 +23,13 @@ export function newMatch(players,goal=7,now=Date.now(),options={}){
  serve(m,now);return m;
 }
 function receiver(m,team,x){const t=m.teams[team];return t.length===1?t[0]:t[x<0?0:1];}
-function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8,contact=null){
+function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8,contact=null,spin=0,depth=.5){
  const team=to>0?1:0,w=m.settings.format==='doubles'?doublesWidth:singlesWidth;
- const tr=kind==='toss'?{path:toss(x1*w,to*9.5),duration:.58,fault:null}:trajectory({from,to,x0,x1,kind,power,quality,surface:m.settings.surface,doubles:m.settings.format==='doubles',contact});
- const end=sampleBall({path:tr.path,start:0},tr.duration*1000),slot=receiver(m,team,kind==='toss'?x1:end.x/w);
+ const tr=kind==='toss'?{path:toss(x1*w,to*9.5),duration:.58,fault:null}:trajectory({from,to,x0,x1,kind,power,quality,surface:m.settings.surface,doubles:m.settings.format==='doubles',contact,spin,depth});
+ const end=sampleBall({path:tr.path,start:0},tr.duration*1000),slot=m.teams[team].length===2&&kind!=='toss'?m.teams[team][1]:receiver(m,team,kind==='toss'?x1:end.x/w);
  const b={id:++m.seq,from,to,x0,x1:end.x/w,start,at:start+Math.round(tr.duration*1000),kind,team,slot,target:m.slots[slot].owner,path:tr.path,contact:end,secondBounceAt:Number.isFinite(tr.secondBounce)?start+Math.round(tr.secondBounce*1000):null,fault:tr.fault};
  if(!b.target&&!b.fault){const d=levels.indexOf(m.settings.difficulty),noise=((b.id*37+17)%101)/100,miss=[.36,.23,.13,.06,.025][d];b.cpuAt=b.at+Math.round((noise-.5)*[450,350,240,150,80][d]);b.cpuMiss=(((b.id*71+29)%103)/103)<miss;}
+ if(m.teams[team].length===2&&!b.fault&&!['toss','serve'].includes(kind)){const front=m.teams[team][0],v=volleyContact(b.path,tr.duration,to);if(v){const intercept={slot:front,target:m.slots[front].owner,contact:v.contact,at:start+Math.round(v.seconds*1000),window:185};if(!intercept.target){const d=levels.indexOf(m.settings.difficulty);if(((b.id*41)%97)/97<[.12,.25,.48,.70,.87][d])intercept.cpuAt=intercept.at;}b.intercept=intercept;}}
  m.ball=b;m.phase='play';
 }
 function serve(m,now,second=false){
@@ -44,27 +46,28 @@ function point(m,team,reason,now){
  m.last={team,reason,at:now,point:true,game:result!=='point'};m.ball=null;m.phase=result==='match'?'finished':'point';m.next=now+(result==='game'?2100:1250);
 }
 export function pauseMatch(m,now){if(!m||m.phase==='finished'||m.pausedAt!=null)return false;m.pausedAt=now;return true;}
-export function resumeMatch(m,now){if(!m||m.pausedAt==null)return false;const dt=Math.max(0,now-m.pausedAt)+1200;if(m.ball){m.ball.start+=dt;m.ball.at+=dt;if(Number.isFinite(m.ball.cpuAt))m.ball.cpuAt+=dt;if(Number.isFinite(m.ball.secondBounceAt))m.ball.secondBounceAt+=dt;}if(Number.isFinite(m.next))m.next+=dt;if(m.last)m.last.at+=dt;delete m.pausedAt;return true;}
+export function resumeMatch(m,now){if(!m||m.pausedAt==null)return false;const dt=Math.max(0,now-m.pausedAt)+1200;if(m.ball){m.ball.start+=dt;m.ball.at+=dt;if(Number.isFinite(m.ball.cpuAt))m.ball.cpuAt+=dt;if(Number.isFinite(m.ball.secondBounceAt))m.ball.secondBounceAt+=dt;if(m.ball.intercept){m.ball.intercept.at+=dt;if(Number.isFinite(m.ball.intercept.cpuAt))m.ball.intercept.cpuAt+=dt;}}if(Number.isFinite(m.next))m.next+=dt;if(m.last)m.last.at+=dt;delete m.pausedAt;return true;}
 export function advance(m,now){if(m.pausedAt!=null)return false;
  if(m.phase==='point'&&now>=m.next){const retry=!!m.retryServe;delete m.retryServe;serve(m,now,retry);return true;}
  if(m.phase!=='play')return false;
  const b=m.ball;
  if(b.kind==='serve-ready'){if(!b.target&&now>=b.cpuAt){startToss(m,now);return true;}if(now>=b.at){serviceFault(m,now);return true;}return false;}
  if(b.fault&&now>=b.at){if(b.kind==='serve')serviceFault(m,now,b.fault);else point(m,b.team,b.fault,now);return true;}
- if(!b.target&&!b.cpuMiss&&now>=b.cpuAt){const d=levels.indexOf(m.settings.difficulty),n=((b.id*53)%97)/96;return hit(m,b.slot,{ball:b.id,power:.38+d*.11,dir:(n-.5)*(1+d*.17),style:n>.85?'lob':n<.2?'slice':'topspin'},b.cpuAt,now).ok;}
+ if(b.intercept?.cpuAt!=null&&now>=b.intercept.cpuAt){const c=b.intercept,when=c.cpuAt;delete c.cpuAt;const d=levels.indexOf(m.settings.difficulty),n=((b.id*53)%97)/96;return hit(m,c.slot,{ball:b.id,...cpuAim(b,m,d,n),style:'volley'},when,now,c).ok;}
+ if(!b.target&&!b.cpuMiss&&now>=b.cpuAt){const d=levels.indexOf(m.settings.difficulty),n=((b.id*53)%97)/96;return hit(m,b.slot,{ball:b.id,...cpuAim(b,m,d,n)},b.cpuAt,now).ok;}
  if(now>=missAt(b)){if(b.kind==='toss')serviceFault(m,now);else point(m,1-b.team,'Segundo bote',now);return true;}return false;
 }
 function missAt(b){return Math.max(b.at+windowMs+graceMs+1,b.secondBounceAt??0);}
-export function due(m){if(m.pausedAt!=null)return null;if(m.phase==='point')return m.next;if(m.phase!=='play')return null;const b=m.ball;if(b.kind==='serve-ready')return b.target?b.at:b.cpuAt;return b.fault?b.at:!b.target&&!b.cpuMiss?b.cpuAt:missAt(b);}
-function hit(m,slot,input,when,now){
- const b=m.ball,delta=when-b.at;if(Number.isFinite(b.secondBounceAt)&&when>=b.secondBounceAt)return {ok:false,reason:'Segundo bote'};if(Math.abs(delta)>windowMs)return {ok:false,reason:delta<0?'Demasiado pronto':'Demasiado tarde'};
- const power=clamp(Number.isFinite(input.power)?input.power:.5,0,1),dir=clamp(Number.isFinite(input.dir)?input.dir:0,-1,1),quality=1-Math.abs(delta)/windowMs;
+export function due(m){if(m.pausedAt!=null)return null;if(m.phase==='point')return m.next;if(m.phase!=='play')return null;const b=m.ball;if(b.kind==='serve-ready')return b.target?b.at:b.cpuAt;return b.fault?b.at:Math.min(b.intercept?.cpuAt??Infinity,!b.target&&!b.cpuMiss?b.cpuAt:missAt(b));}
+function hit(m,slot,input,when,now,candidate=null){
+ const b=m.ball,c=candidate||b,delta=when-c.at,window=c.window??windowMs;if(Number.isFinite(b.secondBounceAt)&&when>=b.secondBounceAt)return {ok:false,reason:'Segundo bote'};if(Math.abs(delta)>window)return {ok:false,reason:delta<0?'Demasiado pronto':'Demasiado tarde'};
+ const power=clamp(Number.isFinite(input.power)?input.power:.5,0,1),dir=clamp(Number.isFinite(input.dir)?input.dir:0,-1,1),quality=1-Math.abs(delta)/window;
  let kind=['topspin','slice','lob','volley','smash','drive'].includes(input.style)?input.style:power<.32?'lob':'drive';
- if(b.kind==='toss')kind='serve';if(kind==='smash'&&b.kind!=='lob')kind='drive';
+ if(candidate&&candidate!==b)kind='volley';if(b.kind==='toss')kind='serve';if(kind==='smash'&&b.kind!=='lob')kind='drive';
  const labels={topspin:'Liftado',slice:'Cortado',lob:'Globo',volley:'Volea',smash:'Remate',drive:'Derecha / revés',serve:'Saque'};
  m.rally++;m.record=Math.max(m.record,m.rally);
- m.stats??=[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}];if(quality>.78)m.stats[b.team].perfect++;m.last={team:b.team,player:slot,x:b.x1,quality,kind,dir,hand:input.hand===-1?-1:1,stroke:input.stroke==='backhand'?'backhand':'forehand',reason:quality>.78?'¡Golpe perfecto! · '+labels[kind]:labels[kind],at:now};
+ m.stats??=[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}];if(quality>.78)m.stats[b.team].perfect++;const contact=sampleBall(b,when);m.last={team:b.team,player:slot,x:b.x1,contact,contactAt:when,quality,kind,dir,hand:input.hand===-1?-1:1,stroke:input.stroke==='backhand'?'backhand':'forehand',reason:quality>.78?'¡Golpe perfecto! · '+labels[kind]:labels[kind],at:now};
  const x=clamp(-dir*(quality<.23&&power>.77?1.19:.96)+b.x1*.08,-1.15,1.15);
- const contact=sampleBall(b,when);flight(m,b.to,-b.to,b.x1,x,when,kind,power,quality,contact);return {ok:true,reason:m.last.reason};
+ const spin=clamp(Number.isFinite(input.spin)?input.spin:dir*(kind==='slice'?-.75:kind==='topspin'?.75:.18),-1,1),depth=clamp(Number.isFinite(input.depth)?input.depth:.35+power*.5,0,1);flight(m,b.to,-b.to,b.x1,x,when,kind,power,quality,contact,spin,depth);return {ok:true,reason:m.last.reason};
 }
-export function swing(m,id,input,now){const b=m.ball;if(m.pausedAt!=null||m.phase!=='play'||!b||b.fault||input?.ball!==b.id||!id||b.target!==id)return {ok:false,reason:'Espera tu turno'};if(b.kind==='serve-ready'){if(now<b.start||input.style!=='toss')return {ok:false,reason:'Lanza la pelota hacia arriba'};startToss(m,now);return {ok:true,reason:'¡Ahora golpea arriba!'};}if(input.style==='toss')return {ok:false,reason:'Golpea la pelota'};return hit(m,b.slot,input,now-clamp(Number.isFinite(input.lag)?input.lag:0,0,graceMs),now);}
+export function swing(m,id,input,now){const b=m.ball;if(m.pausedAt!=null||m.phase!=='play'||!b||b.fault||input?.ball!==b.id||!id||(b.target!==id&&b.intercept?.target!==id))return {ok:false,reason:'Espera tu turno'};if(b.kind==='serve-ready'){if(now<b.start||input.style!=='toss')return {ok:false,reason:'Lanza la pelota hacia arriba'};startToss(m,now);return {ok:true,reason:'¡Ahora golpea arriba!'};}if(input.style==='toss')return {ok:false,reason:'Golpea la pelota'};const when=now-clamp(Number.isFinite(input.lag)?input.lag:0,0,graceMs),candidate=selectContact(b,id,when);if(!candidate)return {ok:false,reason:'Fuera de alcance'};return hit(m,candidate.slot,input,when,now,candidate);}

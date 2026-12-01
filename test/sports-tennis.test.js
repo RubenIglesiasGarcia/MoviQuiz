@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newMatch,swing,advance,due,windowMs,defaultLineup,validLineup,pauseMatch,resumeMatch} from '../sports-tennis.js';
-import {trajectory,sampleBall,presentationSample,visualDelay} from '../public/sports-physics.js';
+import {trajectory,sampleBall,presentationSample,visualDelay,segmentVelocity} from '../public/sports-physics.js';
 import {newScore,awardPoint,displayPoints} from '../public/sports-score.js';
 const players=[{id:'a'},{id:'b'},{id:'c'},{id:'d'}];
 const toss=(m)=>{const b=m.ball;assert.equal(swing(m,b.target,{ball:b.id,style:'toss'},b.start+50).ok,true);return m.ball;};
@@ -20,3 +20,6 @@ test('flight maintains velocity after first bounce and lands at the second bounc
 test('late flight packets blend rather than jump and recover the authoritative path',()=>{const old={id:1,start:0,kind:'drive',path:[{a:{x:0,y:1,z:0},b:{x:0,y:1,z:10},seconds:1,g:0,vy:0}]},next={id:2,start:700,kind:'drive',path:[{a:{x:0,y:1,z:7},b:{x:0,y:1,z:-3},seconds:1,g:0,vy:0}]};const track={};const a=presentationSample(track,old,850);const b=presentationSample(track,next,850);assert.ok(Math.abs(a.z-b.z)<.001);assert.deepEqual(presentationSample(track,next,1000),sampleBall(next,1000-visualDelay));});
 
 test('missed returns wait for the real second bounce',()=>{const m=newMatch(players.slice(0,2),3,0),b=toss(m);assert.ok(swing(m,'a',{ball:b.id,power:.4,dir:0},b.at).ok);const incoming=m.ball;assert.ok(Number.isFinite(incoming.secondBounceAt));assert.ok(due(m)>=incoming.secondBounceAt);assert.equal(advance(m,due(m)-1),false);assert.equal(advance(m,due(m)),true);assert.equal(m.last.reason,'Segundo bote');});
+
+test('air drag slows forward velocity and spin curves the ball without moving the intended bounce',()=>{const args={from:-1,to:1,x0:0,x1:.1,power:.5,quality:.8};const a=trajectory({...args,spin:1}),b=trajectory({...args,spin:-1});assert.equal(a.fault,null);assert.deepEqual(a.path[0].b,b.path[0].b);const f=a.path[0];assert.ok(segmentVelocity(f,0).z>segmentVelocity(f,f.seconds).z);assert.ok(sampleBall({start:0,path:a.path},f.seconds*500).x>sampleBall({start:0,path:b.path},f.seconds*500).x);});
+test('doubles allows a front player to volley and protects the baseline opportunity',()=>{const m=newMatch(players,3,0,{format:'doubles'}),t=toss(m);assert.ok(swing(m,t.target,{ball:t.id,power:.4,dir:0},t.at).ok);const incoming=m.ball;assert.ok(swing(m,incoming.target,{ball:incoming.id,power:.45,dir:0,style:'drive'},incoming.at).ok);const b=m.ball;assert.equal(b.target,'c');assert.ok(b.intercept);assert.equal(b.intercept.target,'a');assert.ok(b.intercept.at<b.at);assert.ok(swing(m,'a',{ball:b.id,power:.4,dir:0},b.intercept.at).ok);assert.equal(m.last.kind,'volley');});

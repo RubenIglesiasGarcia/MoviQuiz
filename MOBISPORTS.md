@@ -15,3 +15,5 @@ Motion classification samples a short peak with weighted direction and compensat
 Live TV presentation no longer displays the rally counter or repetitive return/quality banners. Contact-time trajectory stamps, continuous velocity through bounce and follow-through, a 65 ms presentation buffer with short late-packet correction, adaptive renderer resolution and less frequent shadow updates aim for smoother play. Device frame rate and perceived latency remain unmeasured.
 
 Missed returns keep moving through the actual second bounce before awarding the point; bounce audio follows the presentation clock.
+
+Court overhaul: air-drag and spin-curvature approximation, independent depth, front-player volley interception before the bounce, baseline fallback, CPU targeting, contact-time racket pose assist, and a closer camera. The authoritative simulation remains deterministic JavaScript; this avoids introducing a second source of truth.
