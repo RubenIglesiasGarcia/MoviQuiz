@@ -48,3 +48,5 @@ Accessibility: slower 1.88s toss, ideal strike at 1000ms, ±650ms contact tolera
 Beginner-friendly controls: slower 2.45 s toss, 1.9 s strike window, unstruck toss resets without scoring or consuming a serve, 750 ms rally tolerance, broader perfect timing, TV timing bar and haptic serve cue. Right-hand preference starts fresh, with grip aligned to the actual avatar palm and a matching visible wristband. Real-device validation is still required.
 
 Browser synthetic sensor test explicitly emulates sensor availability and foreground visibility. A reloaded controller may reactivate its sensors in-match; ordinary gameplay remains entirely gesture based.
+
+Handedness browser assertion now inspects the actual visible racket's parent shoulder, with arms ordered anatomically. Serve detector accepts very light wrist flicks and has bounded noise adaptation; browser sensor test uses an earlier gentle strike. Contact selection excludes shots after a second bounce.

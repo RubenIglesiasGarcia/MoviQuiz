@@ -18,7 +18,7 @@ export function racketArmIndex(hand=1){return hand===-1?1:0;}
 export function racketSideOffset(side,hand=1){return -side*.48*(hand===-1?-1:1);}
 export function selectContact(ball,owner,when,window=Infinity){
  const choices=shotOptions(ball,owner);if(ball?.kind==='serve-ready')return choices[0]||null;
- return choices.filter(o=>Math.abs(o.at-when)<=Math.min(window,contactWindow(ball,o))).sort((a,b)=>Math.abs(a.at-when)-Math.abs(b.at-when))[0]||null;
+ return choices.filter(o=>Math.abs(o.at-when)<=Math.min(window,contactWindow(ball,o))&&(!Number.isFinite(ball.secondBounceAt)||when<ball.secondBounceAt)).sort((a,b)=>Math.abs(a.at-when)-Math.abs(b.at-when))[0]||null;
 }
 export function courtTarget(slot,match,ball,now){
  const side=slot.team?1:-1,doubles=match.teams[slot.team].length===2,front=doubles&&slot.index===0;

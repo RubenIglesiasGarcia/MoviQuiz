@@ -67,9 +67,9 @@ export function racketPose(current,baseline,angle=0,hand=1){
 // Dedicated serve strike: after a separate toss, even a small wrist flick is valid.
 // Do not consume a gesture before the contact interval is open.
 export function detectServeStrike(detector,sample,threshold,now,neutral=0,hand=1){
- const limit=Math.max(1.9,neutral*2+1.3,threshold*.45);
+ const limit=clamp(Math.max(1.7,neutral*1.6+1.15,threshold*.40),1.7,5.5);
  if(detector.latched){gesture(detector,sample,limit,now,neutral,hand);return null;}
- if((sample.mag||0)<limit&&(sample.rotation||0)<75)return null;
+ if((sample.mag||0)<limit&&(sample.rotation||0)<65)return null;
  const s={...sample,mag:Math.max(sample.mag||0,limit)};
  const hit=gesture(detector,s,limit,now,neutral,hand);
  return hit?{...hit,power:Math.max(.32,hit.power),delay:0}:null;

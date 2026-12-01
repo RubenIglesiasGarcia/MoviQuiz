@@ -74,8 +74,8 @@ try{
  await host.evaluate(()=>window.testMotion(0,4.2,0));
  const waitBall=async old=>{for(let i=0;i<35;i++){const s=await snapshot();if(s.match?.ball?.id!==old&&s.match?.ball)return s;await new Promise(r=>setTimeout(r,40));}throw Error('Motion did not advance ball '+old);};
  const launched=await waitBall(ball.id);ball=launched.match.ball;assert.equal(ball.kind,'toss');
- await new Promise(r=>setTimeout(r,Math.max(0,ball.at-Date.now()-150)));
- await host.evaluate(()=>window.testMotion(3.2,0,0,60));
+ await new Promise(r=>setTimeout(r,Math.max(0,ball.at-Date.now()-550)));
+ await host.evaluate(()=>window.testMotion(2.2,0,0,80));
  const returned=await waitBall(ball.id);const stroke={ok:true,state:returned};assert.equal(returned.match.ball.kind,'serve');assert.equal(returned.match.ball.fault,null);assert.equal(returned.match.ball.letServe,false);
  assert.equal(stroke.state.match.tennis.points[0],0);assert.equal(stroke.state.match.rally,1);
  // Verify authenticated controller WebSocket, not just HTTP input.
