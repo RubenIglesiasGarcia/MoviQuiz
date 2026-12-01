@@ -50,3 +50,5 @@ Beginner-friendly controls: slower 2.45 s toss, 1.9 s strike window, unstruck to
 Browser synthetic sensor test explicitly emulates sensor availability and foreground visibility. A reloaded controller may reactivate its sensors in-match; ordinary gameplay remains entirely gesture based.
 
 Handedness browser assertion now inspects the actual visible racket's parent shoulder, with arms ordered anatomically. Serve detector accepts very light wrist flicks and has bounded noise adaptation; browser sensor test uses an earlier gentle strike. Contact selection excludes shots after a second bounce.
+
+Skill/audio pass: broad input acceptance remains, but timing has a narrow sweet spot, power/placement/spin depend on contact timing and measured acceleration/angular velocity, and wrist pitch changes shot class. TV shows timing cursor and shot grade. Four-second initial grip guide, stillness-gated calibration with live sensor readings and orientation diagram. Procedural stadium ambience, distinct strokes, bounce surface, net and applause on TV; no licensed audio files. Audio autoplay remains device dependent.

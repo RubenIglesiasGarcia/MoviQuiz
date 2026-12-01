@@ -62,10 +62,10 @@ try{
  await host.locator('.person strong').filter({hasText:'Browser Player'}).first().waitFor();assert.equal(await host.getByRole('button',{name:'Empezar partido'}).isDisabled(),true);await host.bringToFront();
  await host.evaluate(()=>{if(!window.DeviceMotionEvent)window.DeviceMotionEvent=class extends Event{};Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});if(typeof window.DeviceMotionEvent.requestPermission==='function')Object.defineProperty(window.DeviceMotionEvent,'requestPermission',{configurable:true,value:async()=>'granted'});});
  await host.getByRole('button',{name:'Activar raqueta',exact:true}).click();
- await host.getByRole('button',{name:'Raqueta activa',exact:true}).waitFor();
- await host.evaluate(async()=>{window.testMotion=(x=0,y=0,z=0,rotation=0)=>{const event=new Event('devicemotion');Object.defineProperties(event,{acceleration:{value:{x,y,z}},accelerationIncludingGravity:{value:{x,y:y+9.81,z}},rotationRate:{value:{alpha:rotation,beta:0,gamma:0}}});window.dispatchEvent(event);};const timer=setInterval(()=>window.testMotion(),35);await new Promise(r=>setTimeout(r,1900));clearInterval(timer);});
+ await host.getByRole('button',{name:'Calibrando…',exact:true}).waitFor();
+ await host.evaluate(async()=>{window.testMotion=(x=0,y=0,z=0,rotation=0)=>{const event=new Event('devicemotion');Object.defineProperties(event,{acceleration:{value:{x,y,z}},accelerationIncludingGravity:{value:{x,y:y+9.81,z}},rotationRate:{value:{alpha:rotation,beta:0,gamma:0}}});window.dispatchEvent(event);};const timer=setInterval(()=>window.testMotion(),35);await new Promise(r=>setTimeout(r,2300));clearInterval(timer);});
  await request('/api/sports/'+sportsCode+'/ready',b.token,{ready:true});const readyState=await (await fetch(base+'/api/sports/'+sportsCode+'/state')).json();assert.ok(readyState.state.players.every(p=>p.ready),JSON.stringify(readyState.state.players.map(p=>({name:p.name,ready:p.ready}))));await host.getByRole('button',{name:'Empezar partido'}).click();
- await tv.locator('.court').waitFor();await host.bringToFront();
+ await tv.locator('.court').waitFor();await tv.locator('#tv-grip-intro').waitFor({state:'visible'});await host.bringToFront();
  assert.equal(await host.getByRole('button',{name:'GOLPEAR',exact:true}).count(),0);
  // Exercise real browser motion handling with synthetic sensor events, not direct hit requests.
  const snapshot=async()=> (await (await fetch(base+'/api/sports/'+sportsCode+'/state')).json()).state;
