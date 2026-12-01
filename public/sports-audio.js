@@ -15,5 +15,6 @@ export function createTennisAudio(ctx){
  else if(type==='net'){burst(1800,.13,.22,t,1.6);tone(100,.05,.1,t);}
  else if(type==='point'){burst(870,.14,.95,t,.55);burst(1500,.13,1.25,t+.12,.5);for(let i=0;i<14;i++)burst(1400+i%3*450,.045,.045,t+.12+i*.07+Math.random()*.06,1.2);}
  else if(type==='toss'){burst(1200,.035,.15,t);}
+ else if(type==='legend'){tone(110,.10,.38,t);tone(165,.09,.38,t+.19);tone(220,.11,.45,t+.39);burst(850,.10,.8,t+.25,.65);}
  else if(type==='ready'){tone(620,.035,.11,t);}
  }};}

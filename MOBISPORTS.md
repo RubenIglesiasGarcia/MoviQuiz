@@ -58,3 +58,5 @@ Club expansion: CPU rivals with named profiles, tactical placement from player p
 Three serve styles (flat, kick, slice), sideways spin affecting bounce, topspin/slice rebound and pace differences, crowd intensity scaling with rally and match pressure. A long simulated practice series checks finite server deadlines, successful strokes and bounded telemetry. Physical sensors and game feel must still be tested in person.
 
 Opponent model also observes repeated early/late strokes and adjusts pace. Lobby gesture school advances by actual detected shot type. Tournament spectator integration is covered by browser smoke; public snapshots expose authoritative next event deadline for a 250ms polling watchdog (requests only when overdue or stale). No global ranking or physical full-body tracking.
+
+Matt: one expert-only legendary CPU in an opposing free slot where possible, distinct bald/orange/goatee 3D character and roster icon, improved reach and tactical return reliability without ignoring physical bounds, legendary intro cue and +100 XP persistent Matt victory achievement. Other modes keep their avatar factory behavior.

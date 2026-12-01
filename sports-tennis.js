@@ -1,4 +1,4 @@
-import {rivals,recordStroke,trainingSuccess} from './public/sports-tactics.js';
+import {rivalForSlot,recordStroke,trainingSuccess} from './public/sports-tactics.js';
 import {setPlans,assessReach} from './public/sports-locomotion.js';
 import {shotProfile,timingQuality,timingLabel} from './public/sports-shot.js';
 import {volleyContact,selectContact,cpuAim,hitWindow,contactWindow} from './public/sports-court.js';
@@ -22,7 +22,7 @@ export function newMatch(players,goal=7,now=Date.now(),options={}){
  const settings=normalizeSettings({...options,format:practice?'singles':options.format??(players.length>2?'doubles':'singles')});
  const lineup=practice?defaultLineup(players,'singles'):options.lineup??defaultLineup(players,settings.format);
  if(!players.length||!validLineup(players,settings,lineup))throw Error('Todos los jugadores deben tener un personaje en un solo equipo.');
- const slots={},teams=lineup.map((team,t)=>team.map((owner,i)=>{const slot='slot-'+t+'-'+i,p=players.find(p=>p.id===owner),rival=settings.cpuStyle==='balanced'?rivals[t*2+i]:rivals.find(r=>r.style===settings.cpuStyle)||rivals[t*2+i];slots[slot]={id:slot,owner:owner||null,name:p?p.name||p.id:rival.name,avatar:p?.avatar||(!owner?rival.avatar:{}),hand:p?.hand===-1?-1:1,team:t,index:i,cpuStyle:owner?'balanced':settings.cpuStyle==='balanced'?['aggressive','defensive','tactical','net'][t*2+i]:settings.cpuStyle};return slot;}));
+ const slots={},teams=lineup.map((team,t)=>team.map((owner,i)=>{const slot='slot-'+t+'-'+i,p=players.find(p=>p.id===owner),rival=rivalForSlot(settings,lineup,t,i);slots[slot]={id:slot,owner:owner||null,name:p?p.name||p.id:rival.name,avatar:p?.avatar||(!owner?rival.avatar:{}),hand:p?.hand===-1?-1:1,team:t,index:i,cpuStyle:owner?'balanced':rival.style};return slot;}));
  const m={teams,slots,settings,goal:[0,1,3,6].includes(goal)?goal:3,practice,tennis:newScore(goal),score:[0,0],phase:'play',rally:0,record:0,seq:0,serve:0,last:null,stats:[{winners:0,perfect:0,faults:0},{winners:0,perfect:0,faults:0}],bestRally:0,matchId:crypto.randomUUID(),personal:{},highlight:null,telemetry:{shots:[[],[]],patterns:[{},{}],longest:0},drillStats:{attempts:0,successes:0,target:settings.drill==='variety'?0:1}};
  if(practice)m.tennis.server=settings.drill==='serve'?0:1;serve(m,now);return m;
 }
@@ -32,7 +32,7 @@ function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8,contact=null,spin
  const tr=kind==='toss'?{path:toss(x1*w,to*serveZ),duration:tossPeakMs/1000,fault:null}:trajectory({from,to,x0,x1,kind,power,quality,surface:m.settings.surface,doubles:m.settings.format==='doubles',contact,spin,depth,loft,fastServe,serveStyle});
  const end=sampleBall({path:tr.path,start:0},tr.duration*1000),slot=m.teams[team].length===2&&kind!=='toss'?m.teams[team][1]:receiver(m,team,kind==='toss'?x1:end.x/w);
  const b={id:++m.seq,from,to,x0,x1:end.x/w,start,at:start+Math.round(tr.duration*1000),kind,fastServe,serveStyle,team,slot,target:m.slots[slot].owner,path:tr.path,contact:end,line:!!tr.line,bounce:tr.bounce||null,bounceAt:Number.isFinite(tr.bounceAt)?start+Math.round(tr.bounceAt*1000):null,netAt:Number.isFinite(tr.netAt)?start+Math.round(tr.netAt*1000):null,letServe:kind==='serve'&&Number.isFinite(tr.netAt)&&!tr.fault,secondBounceAt:Number.isFinite(tr.secondBounce)?start+Math.round(tr.secondBounce*1000):null,fault:tr.fault};
- if(!b.target&&!b.fault){const d=levels.indexOf(m.settings.difficulty),noise=((b.id*37+17)%101)/100,miss=[.19,.13,.085,.045,.02][d];b.cpuAt=b.at+Math.round((noise-.5)*[450,350,240,150,80][d]);b.cpuMiss=(((b.id*71+29)%103)/103)<miss+(fastServe?.12:kind==='drop'?.08:0)+Math.max(0,power-.65)*.20;if(b.secondBounceAt)b.cpuAt=Math.min(b.cpuAt,b.secondBounceAt-10);}
+ if(!b.target&&!b.fault){const d=levels.indexOf(m.settings.difficulty),noise=((b.id*37+17)%101)/100,legend=m.slots[slot].cpuStyle==='legend',miss=legend?.006:[.19,.13,.085,.045,.02][d];b.cpuAt=b.at+Math.round((noise-.5)*(legend?24:[450,350,240,150,80][d]));b.cpuMiss=(((b.id*71+29)%103)/103)<miss+(fastServe?(legend?.035:.12):kind==='drop'?(legend?.025:.08):0)+Math.max(0,power-.65)*(legend?.10:.20);if(b.secondBounceAt)b.cpuAt=Math.min(b.cpuAt,b.secondBounceAt-10);}
  if(m.teams[team].length===2&&!b.fault&&!['toss','serve'].includes(kind)){const front=m.teams[team][0],v=volleyContact(b.path,tr.duration,to);if(v){const intercept={slot:front,target:m.slots[front].owner,contact:v.contact,at:start+Math.round(v.seconds*1000),window:260};if(!intercept.target){const d=levels.indexOf(m.settings.difficulty);if(((b.id*41)%97)/97<[.12,.25,.48,.70,.87][d])intercept.cpuAt=intercept.at;}b.intercept=intercept;}}
  m.ball=b;m.phase='play';setPlans(m,b,start);
 }
