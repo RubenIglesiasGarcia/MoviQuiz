@@ -28,6 +28,10 @@
       {
         "name": "ROOMS",
         "class_name": "Room"
+      },
+      {
+        "name": "SPORTS",
+        "class_name": "SportsRoom"
       }
     ]
   },
@@ -36,6 +40,12 @@
       "tag": "v1",
       "new_sqlite_classes": [
         "Room"
+      ]
+    },
+    {
+      "tag": "v2-sports",
+      "new_sqlite_classes": [
+        "SportsRoom"
       ]
     }
   ],
