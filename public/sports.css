@@ -17,3 +17,5 @@
 @media(max-width:360px){header{padding:0 12px}.brand{font-size:20px}#connection{font-size:10px}.team{padding:9px}.person{gap:5px}.face{width:28px;height:28px}}
 
 .sports-field{display:grid;gap:4px;margin:9px 0}.sports-field select{width:100%;min-width:0}.tv-ready{padding:10px;border:1px solid #a4774d;border-radius:10px;color:#ffd2a0}.tv-ready.connected{color:#d7f85c;border-color:#688d48}.tv-tennis-frame{position:relative}.tv-tennis-overlay{position:absolute;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;background:#122e3be0;border:1px solid #ffffff44;padding:9px 18px;border-radius:10px;font-weight:850;font-size:clamp(12px,2vw,24px);color:#e8ff9a;pointer-events:none}.screen .court{height:min(76vh,64vw)}.screen .scorebar{gap:10px}.screen .person{margin:3px 0}.screen .face{width:30px;height:30px}.controller-settings .sports-field{margin:5px 0}
+
+.tv-tennis-overlay.ready{background:#d7f85c;color:#162721;border-color:#f6ffc2;box-shadow:0 0 24px #d7f85688}

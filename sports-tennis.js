@@ -1,4 +1,4 @@
-import {clamp,trajectory,toss,surfaces,singlesWidth,doublesWidth} from './public/sports-physics.js';
+import {clamp,trajectory,toss,sampleBall,surfaces,singlesWidth,doublesWidth} from './public/sports-physics.js';
 export {clamp};
 export const windowMs=310,graceMs=170;
 export const levels=['Muy fácil','Fácil','Normal','Difícil','Experto'];
@@ -21,9 +21,9 @@ export function newMatch(players,goal=7,now=Date.now(),options={}){
  serve(m,now);return m;
 }
 function receiver(m,team,x){const t=m.teams[team];return t.length===1?t[0]:t[x<0?0:1];}
-function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8){
+function flight(m,from,to,x0,x1,start,kind,power=.5,quality=.8,contact=null){
  const team=to>0?1:0,w=m.settings.format==='doubles'?doublesWidth:singlesWidth;
- const tr=kind==='serve'?{path:toss(x1*w,to*9.5),duration:1.5,fault:null}:trajectory({from,to,x0,x1,kind,power,quality,surface:m.settings.surface,doubles:m.settings.format==='doubles'});
+ const tr=kind==='serve'?{path:toss(x1*w,to*9.5),duration:1.5,fault:null}:trajectory({from,to,x0,x1,kind,power,quality,surface:m.settings.surface,doubles:m.settings.format==='doubles',contact});
  const end=tr.path[tr.path.length-1].b,slot=receiver(m,team,kind==='serve'?x1:end.x/w);
  const b={id:++m.seq,from,to,x0,x1:end.x/w,start,at:start+Math.round(tr.duration*1000),kind,team,slot,target:m.slots[slot].owner,path:tr.path,fault:tr.fault};
  if(!b.target&&!b.fault){const d=levels.indexOf(m.settings.difficulty),noise=((b.id*37+17)%101)/100,miss=[.36,.23,.13,.06,.025][d];b.cpuAt=b.at+Math.round((noise-.5)*[450,350,240,150,80][d]);b.cpuMiss=(((b.id*71+29)%103)/103)<miss;}
@@ -49,6 +49,6 @@ function hit(m,slot,input,when,now){
  m.rally++;m.record=Math.max(m.record,m.rally);
  m.last={team:b.team,player:slot,x:b.x1,reason:quality>.78?'¡Golpe perfecto! · '+labels[kind]:labels[kind],at:now};
  const x=clamp(dir*(quality<.19&&power>.77?1.19:.76)+b.x1*.12,-1.15,1.15);
- flight(m,b.to,-b.to,b.x1,x,now+70,kind,power,quality);return {ok:true,reason:m.last.reason};
+ const contact=sampleBall(b,when);flight(m,b.to,-b.to,b.x1,x,now+70,kind,power,quality,contact);return {ok:true,reason:m.last.reason};
 }
 export function swing(m,id,input,now){const b=m.ball;if(m.phase!=='play'||!b||b.fault||input?.ball!==b.id||!id||b.target!==id)return {ok:false,reason:'Espera tu turno'};return hit(m,b.slot,input,now-clamp(Number.isFinite(input.lag)?input.lag:0,0,graceMs),now);}

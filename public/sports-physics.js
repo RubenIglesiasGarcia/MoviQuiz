@@ -10,10 +10,10 @@ export function sampleBall(ball,now){
  const s=ball.path[ball.path.length-1];return sampleSegment(s,s.seconds);
 }
 export function toss(x,z){return [segment({x,y:.95,z},{x,y:1.55,z},1.5)];}
-export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surface='hard',doubles=false}){
+export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surface='hard',doubles=false,contact=null}){
  const s=surfaces[surface]||surfaces.hard,w=doubles?doublesWidth:singlesWidth;
  const effect=kind==='topspin'?1.18:kind==='slice'?.76:1;
- const start={x:x0*w,y:kind==='smash'?2.35:kind==='volley'?1.35:1.08,z:from*9.5};
+ const start=contact&&[contact.x,contact.y,contact.z].every(Number.isFinite)?{x:contact.x,y:Math.max(.15,contact.y),z:contact.z}:{x:x0*w,y:kind==='smash'?2.35:kind==='volley'?1.35:1.08,z:from*9.5};
  const bounce={x:x1*w,y:0,z:to*(kind==='volley'?5.8:kind==='lob'?8.1:7.6)};
  const travel=kind==='lob'?2.1:kind==='slice'?1.73:kind==='smash'?1.16:kind==='volley'?1.35:1.64;
  const seconds=Math.max(1.02,travel-power*.22-quality*.08);
@@ -26,6 +26,6 @@ export function trajectory({from,to,x0,x1,kind='drive',power=.6,quality=.8,surfa
  const impact=first.vy-first.g*seconds,up=Math.abs(impact)*s.bounce*(kind==='slice'?.76:1);
  const vx=(bounce.x-start.x)/seconds*s.grip,vz=(bounce.z-start.z)/seconds*s.grip;
  const dt=clamp((9.5-Math.abs(bounce.z))/Math.max(3,Math.abs(vz)),.20,.52);
- const end={x:clamp(bounce.x+vx*dt,-w-1,w+1),y:Math.max(.18,up*dt-gravity*dt*dt/2),z:to*9.5};
+ const end={x:clamp(bounce.x+vx*dt,-w-1,w+1),y:Math.max(.18,up*dt-gravity*dt*dt/2),z:bounce.z+vz*dt};
  return {path:[first,segment(bounce,end,dt)],duration:seconds+dt,fault:null};
 }
