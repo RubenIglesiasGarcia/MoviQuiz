@@ -1,5 +1,5 @@
 import {DurableObject} from 'cloudflare:workers';
-import {newMatch,advance,due,swing,normalizeSettings,defaultLineup,validLineup} from './sports-tennis.js';
+import {newMatch,advance,due,swing,normalizeSettings,defaultLineup,validLineup,pauseMatch,resumeMatch} from './sports-tennis.js';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const error=(message,status=400)=>json({error:message},status);
 export class SportsRoom extends DurableObject {
@@ -12,7 +12,7 @@ export class SportsRoom extends DurableObject {
  // Upgrade experimental rooms from the previous engine without affecting quiz rooms.
  if(!r.settings){r.settings=normalizeSettings({format:r.players.length>2?'doubles':'singles'});r.lineup=defaultLineup(r.players,r.settings.format);r.match=null;await this.store(r);}
  if(p==='/state')return json({state:this.snapshot(r)});
- if(p==='/live'){if(req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return error('WebSocket requerido',426);if(this.ctx.getWebSockets().length>=32)return error('Demasiadas pantallas',429);const pair=new WebSocketPair(),client=pair[0],server=pair[1];const display=url.searchParams.get('view')==='screen';this.ctx.acceptWebSocket(server,display?['screen']:['controller']);server.serializeAttachment({screen:display});if(display)await this.store(r);else server.send(JSON.stringify(this.snapshot(r)));return new Response(null,{status:101,webSocket:client});}
+ if(p==='/live'){if(req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return error('WebSocket requerido',426);if(this.ctx.getWebSockets().length>=32)return error('Demasiadas pantallas',429);const pair=new WebSocketPair(),client=pair[0],server=pair[1];const display=url.searchParams.get('view')==='screen';this.ctx.acceptWebSocket(server,display?['screen']:['controller']);server.serializeAttachment({screen:display});if(display){resumeMatch(r.match,Date.now());await this.store(r);}else server.send(JSON.stringify(this.snapshot(r)));return new Response(null,{status:101,webSocket:client});}
  const {u,data}=await req.json();if(!u)return error('Identifícate primero',401);let id=Object.keys(r.users).find(k=>r.users[k]===u.id);
  if(p==='/join'){if(!id){if(r.match||r.players.length>=4)return error('Partida iniciada o sala completa',409);id=crypto.randomUUID();r.users[id]=u.id;r.players.push({id,name:u.name,avatar:u.avatar});if(r.players.length>2)r.settings.format='doubles';r.lineup=defaultLineup(r.players,r.settings.format);await this.store(r);}return json({state:this.snapshot(r),playerId:id});}
  if(!id)return error('No perteneces a esta sala',403);
@@ -24,6 +24,6 @@ export class SportsRoom extends DurableObject {
  });}
  async alarm(){await this.ctx.blockConcurrencyWhile(async()=>{const r=await this.ctx.storage.get('sports');if(!r)return;const now=Date.now();if(r.expires<=now){for(const ws of this.ctx.getWebSockets())try{ws.close(1000,'Sala caducada');}catch{}await this.ctx.storage.deleteAll();return;}if(r.match&&!r.match.slots){r.match=null;await this.store(r);return;}if(r.match&&advance(r.match,now)){await this.store(r);return;}await this.ctx.storage.setAlarm(Math.min(r.expires,r.match?due(r.match)??r.expires:r.expires));});}
  webSocketMessage(ws){/* spectators are read-only */}
- async webSocketClose(ws,code){const display=ws.deserializeAttachment()?.screen;try{ws.close(code);}catch{}if(display)await this.ctx.blockConcurrencyWhile(async()=>{const r=await this.ctx.storage.get('sports');if(r)await this.store(r,ws);});}
+ async webSocketClose(ws,code){const display=ws.deserializeAttachment()?.screen;try{ws.close(code);}catch{}if(display)await this.ctx.blockConcurrencyWhile(async()=>{const r=await this.ctx.storage.get('sports');if(r){if(!this.screens(ws))pauseMatch(r.match,Date.now());await this.store(r,ws);}});}
  async webSocketError(ws){await this.webSocketClose(ws,1011);}
 }

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newMatch,swing,advance,due,windowMs,defaultLineup,validLineup} from '../sports-tennis.js';
+import {newMatch,swing,advance,due,windowMs,defaultLineup,validLineup,pauseMatch,resumeMatch} from '../sports-tennis.js';
 import {trajectory,sampleBall} from '../public/sports-physics.js';
 const players=[{id:'a'},{id:'b'},{id:'c'},{id:'d'}];
 test('solo singles and configurable doubles, every human on exactly one team',()=>{const m=newMatch(players.slice(0,1),7,0);assert.equal(m.slots[m.teams[1][0]].owner,null);const opts={format:'doubles',lineup:[['a','a'],[null,null]]};assert.ok(validLineup(players.slice(0,1),opts,opts.lineup));const d=newMatch(players.slice(0,1),7,0,opts);assert.equal(d.slots[d.teams[0][1]].owner,'a');assert.equal(validLineup(players.slice(0,2),opts,[['a',null],['a','b']]),false);assert.deepEqual(defaultLineup(players,'doubles'),[['a','c'],['b','d']]);});
@@ -15,3 +15,5 @@ test('ballistic path bounces, surfaces change rebound and out is detected',()=>{
 test('new trajectory starts at the actual previous contact position',()=>{const m=newMatch(players.slice(0,2),7,1000),b=m.ball,contact=sampleBall(b,b.at);assert.ok(swing(m,'a',{ball:b.id,power:.5,dir:0},b.at).ok);assert.deepEqual(m.ball.path[0].a,contact);});
 
 test('perfect strokes and faults update match statistics',()=>{const m=newMatch(players.slice(0,2),7,1000),b=m.ball;assert.equal(swing(m,'a',{ball:b.id,power:.5,dir:0},b.at).ok,true);assert.equal(m.stats[0].perfect,1);advance(m,due(m));assert.equal(m.stats[0].winners,1);});
+
+test('disconnect pauses match clock, resume restores the remaining swing window',()=>{const m=newMatch(players.slice(0,2),7,1000),at=m.ball.at;assert.ok(pauseMatch(m,2000));assert.equal(due(m),null);assert.equal(advance(m,100000),false);assert.equal(swing(m,'a',{ball:m.ball.id},at).ok,false);assert.ok(resumeMatch(m,5000));assert.equal(m.ball.at,at+4200);assert.ok(swing(m,'a',{ball:m.ball.id},m.ball.at).ok);});
