@@ -3649,7 +3649,11 @@ const cristinaPack={
         "Tónica"
       ],
       "correct": 1,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q14.webp"
+      }
     },
     {
       "id": "cumple-cristina-15",
