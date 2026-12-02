@@ -606,3 +606,11 @@ body.tv-mode .tv-results-overlay .result-outcome-label{font-size:clamp(10px,1.65
 body.tv-mode .tv-results-overlay[data-crowd=true] .result-outcome-label{font-size:clamp(9px,1.3vh,16px)}
 @media(max-width:520px){.results-modal .result-show-header{gap:5px;padding:8px 10px}.result-solution[data-known=true]{padding:7px 9px 9px}.result-solution-value{font-size:clamp(20px,6vw,32px)}.results-modal .result-outcome-label{font-size:10px;padding:2px 5px}.controller-round-result{gap:8px}.controller-outcome-details{padding:7px}}
 @media(max-height:500px) and (orientation:landscape){.results-modal .result-show-header{padding:5px 10px;gap:3px}.results-modal .result-solution[data-known=true]{padding:4px 8px}.results-modal .result-solution-value{font-size:clamp(17px,5.5vh,30px)}}
+
+/* Keep the correct answer prominent during every stage of TV results, without sacrificing standings space. */
+body.tv-mode .tv-score-solution[data-answer=true]{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:1.15vw;row-gap:.2vh;max-width:96%;margin:0;padding:.48vh 1.4vw;background:#153e37;border:1px solid #73dccb;border-radius:10px;color:#c5ffdf;line-height:1.1;box-sizing:border-box}
+body.tv-mode .tv-solution-label{font:800 clamp(12px,1.9vh,23px)/1.1 'Bricolage Grotesque',sans-serif;letter-spacing:.045em;text-transform:uppercase;color:#92e9bb;white-space:nowrap}
+body.tv-mode .tv-solution-value{font:900 clamp(22px,4.2vh,52px)/1.12 'Bricolage Grotesque',sans-serif;color:#f0fff4;min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
+body.tv-mode .tv-scoreboard[data-dense=true] .tv-score-head{gap:.35vh;padding:.65vh 1.5vw}
+body.tv-mode .tv-scoreboard[data-dense=true] .tv-score-head h2{font-size:clamp(20px,3.55vh,44px)}
+body.tv-mode .tv-scoreboard[data-dense=true] .tv-solution-value{font-size:clamp(20px,3.65vh,44px)}
