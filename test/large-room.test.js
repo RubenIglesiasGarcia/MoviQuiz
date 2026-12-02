@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {shouldBroadcastRoom} from '../public/room-load.js';
+import {makeActionPlan,startAction,recordAction,finishAction} from '../public/arcade-rules.js';
+test('large rooms cap continuous broadcasts but never delay ordinary state transitions',()=>{for(const n of [15,32]){let last,sent=0;for(let now=0;now<1000;now+=5){if(shouldBroadcastRoom(true,n,last,now)){last=now;sent++;}}assert.ok(sent<=13);assert.ok(shouldBroadcastRoom(false,n,last,last+1));}assert.ok(shouldBroadcastRoom(true,8,0,1));});
+for(const n of [15,32])for(const kind of ['coins','territory','sofa','lava','bomb','tuna','splash','volley','dodge'])test(kind+' completes with '+n+' simultaneous controllers',()=>{const plan=makeActionPlan(kind,()=>.41),started=1000,players=Object.fromEntries(Array.from({length:n},(_,i)=>['p'+i,{}])),r={players,answers:{},phase:'question'};startAction(r,{plan},started);const begin=started+plan.lead;for(let t=begin;t<begin+plan.duration;t+=220){for(let i=0;i<n;i++){const x=(i%3-1)*100;const z=['volley','dodge'].includes(kind)?0:((Math.floor((t-begin)/220)+i)%3-1)*100;recordAction(r,'p'+i,x+','+z+',0',0,t);}}finishAction(r);assert.equal(Object.keys(r.answers).length,n);for(const a of Object.values(r.answers))assert.ok(Number.isFinite(a.points));});
