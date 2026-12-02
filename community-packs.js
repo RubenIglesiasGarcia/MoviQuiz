@@ -3454,7 +3454,11 @@ const cristinaPack={
         "Cilantro"
       ],
       "correct": 0,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q1.webp"
+      }
     },
     {
       "id": "cumple-cristina-2",
@@ -3469,7 +3473,11 @@ const cristinaPack={
         "El Profesor"
       ],
       "correct": 3,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q2.webp"
+      }
     },
     {
       "id": "cumple-cristina-3",
@@ -3499,7 +3507,11 @@ const cristinaPack={
         "Laa-Laa"
       ],
       "correct": 2,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q4.webp"
+      }
     },
     {
       "id": "cumple-cristina-5",
@@ -3544,7 +3556,11 @@ const cristinaPack={
         "Neil Armstrong"
       ],
       "correct": 0,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q7.png"
+      }
     },
     {
       "id": "cumple-cristina-8",
@@ -3559,7 +3575,11 @@ const cristinaPack={
         "2013"
       ],
       "correct": 2,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q8.webp"
+      }
     },
     {
       "id": "cumple-cristina-9",
@@ -3574,7 +3594,11 @@ const cristinaPack={
         "7 años"
       ],
       "correct": 1,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q9.webp"
+      }
     },
     {
       "id": "cumple-cristina-10",
@@ -3619,7 +3643,11 @@ const cristinaPack={
         "Estudiantes"
       ],
       "correct": 3,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q12.webp"
+      }
     },
     {
       "id": "cumple-cristina-13",
@@ -3668,7 +3696,11 @@ const cristinaPack={
         "Miguel Ángel"
       ],
       "correct": 1,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q15.png"
+      }
     },
     {
       "id": "cumple-cristina-16",
@@ -3683,7 +3715,11 @@ const cristinaPack={
         "Tirados Méndez"
       ],
       "correct": 1,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q16.webp"
+      }
     },
     {
       "id": "cumple-cristina-17",
@@ -3698,7 +3734,11 @@ const cristinaPack={
         "13/12/1996"
       ],
       "correct": 3,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q17.webp"
+      }
     },
     {
       "id": "cumple-cristina-18",
@@ -3728,10 +3768,14 @@ const cristinaPack={
         "Club Gimnasia Deli"
       ],
       "correct": 0,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q19.webp"
+      }
     }
   ],
-  "updated": 1796252400000
+  "updated": 1796253409854
 };
 const entries=[{id:"6d656d657332303236313131",title:"Memes e Internet",description:"Memes clásicos, cultura de Internet y tendencias de 2026.",art:"memes",questions},...themes,...nostalgiaPacks,cristinaPack];
 const keys={'6d656d657332303236313131':'memes','706f6b656d6f6e3030303031':'pokemon','646967696d6f6e3030303031':'digimon','766f6c6579626f6c30303031':'volley','656c656374726f6e69636131':'electro','6368616d70696f6e73303031':'champions'};

@@ -9,7 +9,7 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disab
 const sockets=[];
 try{
  const users=await Promise.all(Array.from({length:15},(_,i)=>request('/api/guest',null,{name:'Concursante '+(i+1)})));
- const host=users[0],question={mode:'choice',prompt:'¿Cuánto es dos más dos?',category:'Ciencia',difficulty:'Media',options:['Cuatro','Cinco','Tres','Dos'],correct:0,seconds:60,media:{type:'image',url:'/icons/mobiquiz-v2.webp'}};
+ const host=users[0],question={mode:'choice',prompt:'¿Cuánto es dos más dos?',category:'Ciencia',difficulty:'Media',options:['Cuatro','Cinco','Tres','Dos'],correct:0,seconds:60,media:{type:'image',url:'/cristina-photos/q19.webp'}};
  const created=await request('/api/rooms',host.token,{kind:'classic',hostPlays:true,autoAdvance:false,questions:[question]});const code=created.state.code,room='/api/rooms/'+code;
  const joined=await Promise.all(users.slice(1).map(u=>request(room+'/join',u.token,{role:'player'})));assert.equal(Math.max(...joined.map(j=>j.state.players.length)),15);
  let latest=created.state;
