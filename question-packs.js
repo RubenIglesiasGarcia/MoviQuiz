@@ -52,7 +52,7 @@ export async function loadPackSelection(env,u,selection){
  if(categories===undefined)throw Error('Selección de categorías inválida.');
  const ids=[...new Set(selection.packIds)],questions=[];for(const id of ids){const built=builtinPack(id);if(built){questions.push(...built.questions);continue;}const row=await env.DB.prepare('SELECT * FROM question_packs WHERE id=?').bind(id).first();if(!visible(row,u))throw Error('Algún pack ya no está disponible.');questions.push(...unpackQuestions(row.questions).questions);}
  if((!selection.standard||categories?.length===0)&&!ids.length)throw Error('Activa al menos una categoría del banco general o añade un pack.');
- return {standard:selection.standard,categories,questions,...(selection.allQuestions===true&&(!selection.standard||categories?.length===0)&&ids.length?{allQuestions:true}:{}),...(ids.includes('6372697374696e6132303236')?{birthdayCristina:true}:{})};
+ return {standard:selection.standard,categories,questions,...((selection.allQuestions===true||(ids.length===1&&ids[0]==='6372697374696e6132303236'))&&(!selection.standard||categories?.length===0)&&ids.length?{allQuestions:true}:{}),...(ids.includes('6372697374696e6132303236')?{birthdayCristina:true}:{})};
 }
 
 // Only the host can access pack IDs; public snapshots carry aggregate counts only.
