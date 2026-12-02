@@ -71,7 +71,7 @@ export function syncStage(host,state){
  const canvas=renderer.domElement;canvas.className='stage-canvas';canvas.setAttribute('aria-hidden','true');host.append(canvas);host.classList.add('stage-ready');
  const scene=new THREE.Scene(),studioColor=studioColors(state.theme),sky=studioColor.sky,ground=studioColor.floor;scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(sky,15,37);
  const camera=new THREE.PerspectiveCamera(37,1,.1,80);camera.position.set(0,4.1,11);
- const baseProfile=qualityProfile(!!state.tv,players.length),profile=players.length>8?{...baseProfile,high:false,shadows:false,maxPixelRatio:Math.min(1,baseProfile.maxPixelRatio),frameMs:33}:baseProfile;configureRenderer(renderer,profile);
+ const baseProfile=qualityProfile(!!state.tv,players.length),profile=state.players.length>8?{...baseProfile,high:false,shadows:false,maxPixelRatio:Math.min(1,baseProfile.maxPixelRatio),frameMs:33}:baseProfile;configureRenderer(renderer,profile);
  scene.add(new THREE.HemisphereLight(0xf3f6ff,0x4d6077,1.6));const key=new THREE.DirectionalLight(0xffecd2,2.05);key.position.set(-5,8,6);scene.add(key);
  const fill=new THREE.DirectionalLight(0x7c9dff,1.1);fill.position.set(7,4,-4);scene.add(fill);studioLight(scene,key,profile);
  const floor=mat(ground,.62),trim=mat(0x8ba7ba,.43),black=mat(0x172438),gold=mat(0xf5c978,.4),white=mat(0xffffff);
@@ -129,8 +129,10 @@ export function syncCoinStage(host,state,clockOffset,focusId){
  const players=[...state.players].sort((a,b)=>a.id.localeCompare(b.id)),signature=JSON.stringify([state.matchId,state.index,players.map(p=>[p.id,p.avatar])]);
  if(coinEntry&&(coinEntry.host!==host||coinEntry.signature!==signature)){coinEntry.dispose();coinEntry=null;}
  if(coinEntry){coinEntry.state=state;coinEntry.offset=clockOffset;return;}
- let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch{host.classList.add('arcade-fallback');return;}
- const profile=qualityProfile(!focusId,players.length),canvas=renderer.domElement;canvas.className='arcade-canvas coin-stage-canvas';canvas.setAttribute('aria-hidden','true');host.prepend(canvas);configureRenderer(renderer,profile);
+ // Large shared arenas keep the complete roster in the lightweight 2D renderer.
+ if(players.length>16){host.classList.add('arcade-fallback');return;}
+ let renderer;try{renderer=new THREE.WebGLRenderer({antialias:players.length<=8,powerPreference:'high-performance'});}catch{host.classList.add('arcade-fallback');return;}
+ const baseProfile=qualityProfile(!focusId,players.length),profile=players.length>8?{...baseProfile,high:false,shadows:false,maxPixelRatio:Math.min(1,baseProfile.maxPixelRatio),frameMs:33}:baseProfile,canvas=renderer.domElement;canvas.className='arcade-canvas coin-stage-canvas';canvas.setAttribute('aria-hidden','true');host.prepend(canvas);configureRenderer(renderer,profile);
  const theme=arenaTheme(state.arcade.plan.variant),scene=new THREE.Scene();scene.background=new THREE.Color(theme.sky);scene.fog=new THREE.Fog(theme.sky,25,58);
  const camera=new THREE.PerspectiveCamera(38,1,.1,80);
  scene.add(new THREE.HemisphereLight(theme.ambient,theme.ground,1.65));const key=new THREE.DirectionalLight(theme.ambient,2.6);key.position.set(-5,11,6);scene.add(key);studioLight(scene,key,profile);

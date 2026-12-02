@@ -18,17 +18,19 @@ function cells(row,p,avatarNode){
 }
 // Broadcast is ordinary in-flow DOM, not a dialog and not dependent on WebGL.
 // A complete static board exists before any animation begins.
+export function tvScoreColumns(count,width=1280,height=720){return count>8&&width>=800&&width/height>=1.2?2:1;}
 export function mountTvScoreboard(host,state,offset,answer,avatarNode){
  const box=el('section','tv-scoreboard'),head=el('header','tv-score-head'),title=el('h2','','Resultados de la ronda'),kicker=el('div','result-kicker','RONDA '+(state.index+1)+' / '+state.total),solution=el('p','tv-score-solution',answer||'¡Prueba terminada!'),status=el('p','tv-score-status','Puntos de la ronda y clasificación'),columns=el('div','tv-score-columns'),list=el('div','tv-score-list'),footer=el('div','result-show-footer'),clock=el('span','result-countdown','Esperando al presentador…');
- box.setAttribute('aria-label','Clasificación de la ronda');box.setAttribute('role','region');box.setAttribute('open','');box.classList.add('tv-results-overlay');box.dataset.count=String(state.players.length);box.dataset.hero=String(state.players.length<=3);box.dataset.dense=String(state.players.length>8);head.append(kicker,title,solution,status);columns.append(el('span','','POS.'),el('span','',''),el('span','','CONCURSANTE'),el('span','','RONDA'),el('span','','TOTAL'));footer.append(clock);box.append(head,columns,list,footer);
+ box.setAttribute('aria-label','Clasificación de la ronda');box.setAttribute('role','region');box.setAttribute('open','');box.classList.add('tv-results-overlay');box.dataset.count=String(state.players.length);box.dataset.hero=String(state.players.length<=3);box.dataset.dense=String(state.players.length>8);head.append(kicker,title,solution,status);columns.append(el('span','','POS.'),el('span','',''),el('span','','CONCURSANTE'),el('span','','RONDA'),el('span','','TOTAL'));footer.append(clock);const headings=el('div','tv-score-headings');headings.append(columns,columns.cloneNode(true));headings.lastElementChild.setAttribute('aria-hidden','true');box.append(head,headings,list,footer);const fitColumns=()=>{box.dataset.columns=String(tvScoreColumns(state.players.length,globalThis.innerWidth||1280,globalThis.innerHeight||720));};fitColumns();
  const rows=new Map(),players=scoreRows(state.players);for(const p of players){const row=el('article','tv-score-row'),parts=cells(row,p,avatarNode);rows.set(p.id,{row,...parts});list.append(row);}if(!players.length)list.append(el('p','','Esperando jugadores…'));host.append(box);
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;
- let stage='',lastOrder='',scrollStart=0;
+ let stage='',lastOrder='',scrollStart=0,lastPaint=-Infinity;
  function paint(now){
   if(!box.isConnected)return;
+  if(state.players.length>8&&now-lastPaint<32&&(state.revealUntil||0)>Date.now()+offset){requestAnimationFrame(paint);return;}lastPaint=now;fitColumns();
   const frame=scoreboardFrame(state,Date.now()+offset,reduced),changed=stage!==frame.stage,order=frame.rows.map(p=>p.id).join(',');
   if(changed){stage=frame.stage;box.dataset.step=stage;title.textContent=stage==='answer'?'¡Resultados de la ronda!':stage==='points'?'¡Repartimos los puntos!':'¡Nueva clasificación!';const info=competitiveMoment(state.players)||standingsSpotlight(state.players);status.textContent=stage==='rank'&&info?info.title+' · '+info.detail:stage==='points'?'Sumando los puntos al marcador…':'Puntos conseguidos en esta ronda';if(stage==='rank')scrollStart=now;}
-  if(lastOrder!==order){const previous=new Map([...rows].map(([id,x])=>[id,x.row.getBoundingClientRect().top]));frame.rows.forEach((p,i)=>{const x=rows.get(p.id);list.append(x.row);x.rank.textContent=String(i+1);const dy=previous.get(p.id)-x.row.getBoundingClientRect().top;if(stage==='rank'&&lastOrder&&!reduced&&dy&&x.row.animate)try{x.row.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:850,easing:'ease-out'});}catch{}});lastOrder=order;}
+  if(lastOrder!==order){const animate=state.players.length<=8&&!reduced;const previous=animate?new Map([...rows].map(([id,x])=>[id,x.row.getBoundingClientRect().top])):null;frame.rows.forEach((p,i)=>{const x=rows.get(p.id);list.append(x.row);x.rank.textContent=String(i+1);const dy=animate?previous.get(p.id)-x.row.getBoundingClientRect().top:0;if(stage==='rank'&&lastOrder&&animate&&dy&&x.row.animate)try{x.row.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:850,easing:'ease-out'});}catch{}});lastOrder=order;}
   for(const p of frame.rows){const x=rows.get(p.id),v=fmt(p.score);if(x.score.textContent!==v)x.score.textContent=v;x.shift.hidden=stage!=='rank';}
   const left=Math.max(0,(state.revealUntil||0)-Date.now()-offset);clock.textContent=left?'Clasificación · '+Math.ceil(left/1000)+' s':'Esperando al presentador…';
   if(stage==='rank'&&scrollStart&&list.scrollHeight>list.clientHeight){const max=list.scrollHeight-list.clientHeight,progress=Math.min(1,Math.max(0,(now-scrollStart-500)/Math.max(1000,left+now-scrollStart-500)));if(reduced){const pages=Math.max(1,Math.ceil(max/Math.max(1,list.clientHeight)));list.scrollTop=Math.min(max,Math.floor(progress*(pages+1))*list.clientHeight);}else list.scrollTop=max*progress;}
@@ -52,7 +54,8 @@ export function stagePlayers(players,index=0,finished=false){
  if(ordered.length<=12)return ordered;
  if(finished)return [...players].slice(0,12).sort((a,b)=>a.id.localeCompare(b.id));
  const pages=Math.ceil(ordered.length/12),page=Math.max(0,index)%pages;
- return ordered.slice(page*12,page*12+12);
+ // Balanced groups avoid a tiny second group (15 players become 8 + 7).
+ return ordered.slice(Math.ceil(page*ordered.length/pages),Math.ceil((page+1)*ordered.length/pages));
 }
 export function stageSlot(i,n){
  const twoRows=n>8,cols=twoRows?Math.ceil(n/2):n,back=twoRows&&i>=cols,row=back?i-cols:i,count=back?n-cols:cols;

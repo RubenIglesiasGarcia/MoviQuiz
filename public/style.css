@@ -837,3 +837,12 @@ body.tv-mode .tv-scoreboard[data-dense=true] .tv-score-avatar .full-character{wi
 .lobby-ready[aria-pressed=true]{background:#264e42;border-color:#77e2b2;color:#d8ffec}.match-highlights{display:grid;gap:6px;margin:10px 0}.match-highlight{display:grid;gap:3px;padding:9px;border-radius:9px;background:#30234b;border-left:3px solid #ffd55a}.match-highlight small{font-size:11px;color:#ffd55a}.volley-player{top:auto;bottom:12%;width:8vh;height:11vh;display:grid;place-items:center;z-index:2}.volley-player .full-character{width:6vh;height:9vh}.volley-player.near{left:22%}.volley-player.far{right:18%}.volley-court[data-move=spike] .near,.volley-court[data-move=block] .near{transform:translateY(calc(var(--volley-jump,0)*-3vh))}.volley-court[data-hit=yes] .near .full-arm.right{transform:rotate(-145deg)}.volley-court[data-hit=no] .near .character-head{transform:rotate(12deg)}
 @media(orientation:landscape){body.arcade-viewport .arcade-volley .arcade-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.volley-court .volley-player{transform:none!important}}
+
+/* Large-room TV standings: keep every rank visible without reducing names to tiny text. */
+.tv-score-headings{display:grid;grid-template-columns:minmax(0,1fr);flex:0 0 auto;min-width:0}.tv-score-headings>.tv-score-columns+ .tv-score-columns{display:none}
+body.tv-mode .tv-scoreboard[data-columns="2"] .tv-score-headings{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8vw;padding:0 1.1vw}
+body.tv-mode .tv-scoreboard[data-columns="2"] .tv-score-headings>.tv-score-columns{display:grid;padding:.4vh .55vw}
+body.tv-mode .tv-scoreboard[data-columns="2"] .tv-score-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(5.9vh,max-content);align-content:start;gap:.45vh .8vw;padding:.35vh 1.1vw;overflow:auto}
+body.tv-mode .tv-scoreboard[data-columns="2"] :is(.tv-score-row,.tv-score-columns){grid-template-columns:2.5ch minmax(24px,4.6vh) minmax(0,1fr) minmax(5ch,auto) minmax(6ch,auto);gap:.45vw;min-width:0}
+body.tv-mode .tv-scoreboard[data-columns="2"] .tv-score-row{min-height:5.9vh;padding:.2vh .45vw;font-size:clamp(12px,2.1vh,25px);border-left-width:3px;box-sizing:border-box}
+body.tv-mode .tv-scoreboard[data-columns="2"] .tv-score-avatar{height:4.7vh}.tv-scoreboard[data-columns="2"] .tv-score-name{gap:0}.tv-scoreboard[data-columns="2"] .tv-score-move{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
