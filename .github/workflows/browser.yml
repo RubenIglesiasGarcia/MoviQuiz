@@ -17,6 +17,7 @@ jobs:
           npx wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/mobiquiz-worker.log 2>&1 &
           pid=$!
           trap 'kill $pid 2>/dev/null || true; cat /tmp/mobiquiz-worker.log' EXIT
+          node scripts/browser-large-room.mjs
           npm run test:browser
         env:
           WRANGLER_SEND_METRICS: 'false'

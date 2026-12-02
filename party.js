@@ -143,7 +143,7 @@ export function settleContestRound(r,q){applyShowEvent(r,q);if(!['estimate','ste
 export function standardPool(){const existing=[...questions,...extras,...bank,...orderBank,...estimateBank].filter(q=>!isDemoSound(q));const seen=new Set(existing.map(questionKey));return [...existing,...upperGeneral.filter(q=>{const k=questionKey(q);if(seen.has(k))return false;seen.add(k);return true;})];}
 export function standardCategories(){const m=new Map();for(const q of standardPool()){const k=selectionCategory(q.category);if(!m.has(k))m.set(k,{id:k,label:({deporte:'Deportes',cine:'Cine y TV',cultura:'Cultura general',musica:'Música'})[k]||q.category,count:0});m.get(k).count++;}return [...m.values()].sort((a,b)=>a.label.localeCompare(b.label,'es'));}
 export function selectedContest(kind,difficulty,source,exclude=[]){
- const all=[...(source.standard?standardPool().filter(q=>source.categories===null||source.categories.includes(selectionCategory(q.category))):[]),...source.questions.map(q=>q.media&&String(q.id).startsWith('pack-')?{...q,packMedia:true}:q)];
+ const all=[...(source.standard?standardPool().filter(q=>source.categories===null||source.categories.includes(selectionCategory(q.category))):[]),...source.questions.map(q=>q.media?{...q,packMedia:true}:q)];
  const normPrompt=q=>semanticQuestionKey(q)||questionKey(q);
  const full=source.allQuestions===true&&(!source.standard||source.categories?.length===0);
  const unique=new Map();for(const q of all)if(full||difficulty==='Mixta'||q.difficulty===difficulty)unique.set(normPrompt(q),q);
