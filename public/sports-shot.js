@@ -9,7 +9,7 @@ export function timingQuality(delta,serve=false,volley=false,pace=1){
 export function perfectTimingWindow(serve=false,volley=false,pace=1){const factor=pace*(serve?1:1.10),sweet=(serve?125:volley?70:105)/factor,falloff=(serve?600:volley?220:440)/factor;return sweet+falloff*Math.pow(.12,1/1.15);}
 export function timingLabel(delta,quality){return quality>=.88?'Perfecto':quality>=.64?'Buen golpe':delta<0?'Temprano':'Tarde';}
 export function classifySwing(gesture,ball){
- const power=clamp(finite(gesture.power,.5),0,1),loft=clamp(finite(gesture.vertical),-1,1),forward=clamp(finite(gesture.forward),-1,1),twist=clamp(finite(gesture.twist),-1,1),dir=clamp(finite(gesture.dir)+twist*.12,-1,1);
+ const power=clamp(finite(gesture.power,.5),0,1),loft=clamp(finite(gesture.vertical),-1,1),forward=clamp(finite(gesture.forward),-1,1),twist=clamp(finite(gesture.twist),-1,1),dir=clamp(finite(gesture.dir)+(gesture.natural?0:twist*.12),-1,1);
  let style='drive';
  if(ball?.kind==='serve-ready')style=loft>.30?'toss':'none';
  else if(ball?.kind==='toss')style='drive';

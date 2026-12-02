@@ -26,3 +26,39 @@ test('calibration rejects unstable samples and accepts a still device',()=>{asse
 test('upright racket recognizes horizontal swings without rolling the phone flat',()=>{const baseline={alpha:0,beta:90,gamma:0},s=motionSample({acceleration:{x:10,y:0,z:0},rotationRate:{alpha:0,beta:0,gamma:100}}).sample,f=naturalRacketFrame(s,baseline,baseline);assert.ok(f.horizontal>9);assert.ok(Math.abs(f.vertical)<.01);assert.ok(f.twist>90);assert.equal(f.natural,true);const hit=gesture({},f,4.5,100);assert.ok(hit.dir>.9);assert.ok(Math.abs(hit.vertical)<.01);const turned=naturalRacketFrame({...s,device:{x:0,y:0,z:-10}}, {alpha:90,beta:90,gamma:0},baseline);assert.ok(turned.horizontal< -9);const opposite=naturalRacketFrame({...s,device:{x:0,y:0,z:10}}, {alpha:90,beta:90,gamma:0},baseline);assert.ok(opposite.horizontal>9);});
 
 test('racket face and long axis follow calibrated upright grip and full wrist turn',()=>{const upright={alpha:0,beta:90,gamma:0},a=racketAxes(upright,upright),b=racketAxes({alpha:90,beta:90,gamma:0},upright);assert.ok(a.axis[1]>.99);assert.ok(Math.abs(a.face[2])>.99);assert.ok(Math.abs(b.face[0])>.99);assert.ok(b.axis[1]>.99);assert.ok(liveSwingPower({mag:15,rotation:200})>.8);});
+
+
+test('natural swing directions and anatomical forehand/backhand mirror for either hand',()=>{
+ const base={alpha:0,beta:90,gamma:0};
+ for(const sign of [-1,1]){
+  const raw=motionSample({acceleration:{x:sign*12,y:0,z:0},rotationRate:{alpha:0,beta:0,gamma:0}}).sample;
+  const s=naturalRacketFrame(raw,base,base);
+  const a=gesture({},s,4.5,100,0,1),b=gesture({},s,4.5,100,0,-1);
+  assert.equal(Math.sign(a.dir),sign);assert.equal(a.dir,b.dir);
+  assert.equal(a.stroke,sign<0?'forehand':'backhand');assert.equal(b.stroke,sign>0?'forehand':'backhand');
+ }
+});
+test('braking acceleration and opposite wrist twist do not reverse the initial natural swing',()=>{
+ for(const sign of [-1,1]){
+  const d={},sample=(horizontal,mag,twist)=>({natural:true,horizontal,mag,rotation:130,vertical:0,twist,tipHorizontal:0});
+  assert.equal(peakGesture(d,sample(sign*3,3,0),5,80),null);
+  assert.equal(peakGesture(d,sample(sign*9,9,-sign*130),5,100),null);
+  assert.equal(peakGesture(d,sample(sign*14,14,-sign*130),5,120),null);
+  const hit=peakGesture(d,sample(-sign*22,22,-sign*130),5,155);
+  assert.ok(hit);assert.equal(Math.sign(hit.dir),sign);assert.equal(hit.stroke,sign<0?'forehand':'backhand');
+ }
+});
+test('upright wrist rotation around the shaft does not aim the ball sideways; actual tip motion can',()=>{
+ const base={alpha:0,beta:90,gamma:0};
+ const sample=rate=>naturalRacketFrame(motionSample({acceleration:{x:0,y:0,z:0},rotationRate:rate}).sample,base,base);
+ const yaw=sample({alpha:0,beta:0,gamma:250}),tip=sample({alpha:250,beta:0,gamma:0});
+ assert.ok(Math.abs(yaw.tipHorizontal)<.01);assert.equal(gesture({},yaw,4.5,100).dir,0);
+ assert.ok(gesture({},tip,4.5,100).dir<-.5);
+});
+test('court forward is away from the screen-facing player and gravity-only rotation is not lateral acceleration',()=>{
+ const base={alpha:0,beta:90,gamma:0};
+ const forward=naturalRacketFrame(motionSample({acceleration:{x:0,y:0,z:-8}}).sample,base,base);
+ assert.ok(forward.forward>7.9);
+ const gravity=motionSample({accelerationIncludingGravity:{x:0,y:9.81,z:0}},{x:0,y:0,z:9.81}).sample;
+ const world=naturalRacketFrame(gravity,base,base);assert.ok(world.mag<.01);assert.ok(Math.abs(world.horizontal)<.01);
+});
