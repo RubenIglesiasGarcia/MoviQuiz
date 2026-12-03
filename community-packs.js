@@ -3492,7 +3492,11 @@ const cristinaPack={
         "Carpe Diem"
       ],
       "correct": 1,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q3.webp"
+      }
     },
     {
       "id": "cumple-cristina-4",
@@ -3753,7 +3757,11 @@ const cristinaPack={
         "One Direction"
       ],
       "correct": 1,
-      "seconds": 25
+      "seconds": 25,
+      "media": {
+        "type": "image",
+        "url": "/cristina-photos/q18.webp"
+      }
     },
     {
       "id": "cumple-cristina-19",
