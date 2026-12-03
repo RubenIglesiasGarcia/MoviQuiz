@@ -928,3 +928,44 @@ bank.push(...[["Media","Cine y TV","¿Qué actor interpreta a Truman Burbank en 
 const expansionKey=q=>q.prompt.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');const existingExpansionKeys=new Set([...bank,...orderBank,...estimateBank].map(expansionKey));bank.push(...generalExpansion.filter(q=>{const key=expansionKey(q);if(existingExpansionKeys.has(key))return false;existingExpansionKeys.add(key);return true;}));
 // Apply local contextual illustrations to all standard question formats.
 for(const list of [bank,orderBank,estimateBank])for(let i=0;i<list.length;i++)list[i]=illustrate(list[i]);
+
+const newTriviaLevels=['Muy fácil','Fácil','Media','Difícil','Muy difícil'];
+const newTriviaRows=[
+ ["0","Deportes","¿Con qué parte del cuerpo se hace un cabezazo en fútbol?","La cabeza","La rodilla","El pecho","El hombro"],
+ ["0","Cine y TV","¿De qué color es el pelo de Marge Simpson?","Azul","Rojo","Verde","Morado"],
+ ["0","Gastronomía","¿Qué fruta se exprime para hacer el zumo típico de un desayuno valenciano?","Naranja","Melocotón","Ciruela","Pera"],
+ ["0","Naturaleza","¿Cuál de estos animales tiene pezuñas?","Cabra","Pingüino","Lagarto","Conejo"],
+ ["0","Cultura general","¿Qué prenda te pones en las manos cuando hace frío?","Guantes","Calcetines","Bufanda","Gorro"],
+ ["0","Videojuegos","¿Qué color tienen las tuberías clásicas por las que suele entrar Mario?","Verde","Morado","Blanco","Rosa"],
+ ["1","Deportes","En voleibol de pista, ¿por qué zona de rotación pasa un jugador justo antes de sacar?","Por la zona 1","Por la zona 2","Por la zona 3","Por la zona 4"],
+ ["1","Cine y TV","¿Qué animal es Cake, la compañera de Fionna en Hora de Aventuras?","Gata","Perra","Coneja","Zorra"],
+ ["1","Gastronomía","¿Cuál es el ingrediente principal de una crema de calabacín?","Calabacín","Calabaza","Berenjena","Pepino"],
+ ["1","Geografía","¿En qué comunidad autónoma española está la isla de El Hierro?","Canarias","Baleares","Galicia","Andalucía"],
+ ["1","Ciencia","¿Qué órgano está protegido directamente por el cráneo?","Cerebro","Corazón","Pulmón","Estómago"],
+ ["1","Música","¿Qué instrumento tiene una vara deslizante para cambiar de nota?","Trombón de varas","Saxofón","Trompa","Clarinete"],
+ ["2","Deportes","¿Cómo se llama el golpe de pádel que se juega suavemente para que la pelota caiga justo detrás de la red?","Dejada","Bandeja","Víbora","Remate"],
+ ["2","Cine y TV","¿Cómo se llama la empresa papelera de la versión estadounidense de The Office?","Dunder Mifflin","Sterling Cooper","Waystar Royco","Pied Piper"],
+ ["2","Gastronomía","¿Qué tipo de masa se utiliza para preparar profiteroles?","Masa choux","Masa quebrada","Masa filo","Masa de pizza"],
+ ["2","Música","¿Qué dúo publicó el álbum Discovery en 2001?","Daft Punk","Justice","The Chemical Brothers","Pet Shop Boys"],
+ ["2","Geografía","¿Qué río pasa por la ciudad de Zamora?","Duero","Tajo","Ebro","Guadiana"],
+ ["2","Videojuegos","¿Qué objeto se usa para capturar espectros en Luigi’s Mansion?","Una aspiradora","Una red","Una caña","Una cámara fotográfica"],
+ ["3","Cine y TV","¿Qué actriz interpreta a Kim Wexler en Better Call Saul?","Rhea Seehorn","Anna Gunn","Carrie Coon","Elisabeth Moss"],
+ ["3","Historia","¿En qué localidad murió Napoleón III durante su exilio en Inglaterra?","Chislehurst","Oxford","Bath","Brighton"],
+ ["3","Gastronomía","¿Cuál es el ingrediente principal de la salsa tahini?","Sésamo","Pistacho","Semillas de girasol","Cacahuete"],
+ ["3","Ciencia","¿Qué unidad del Sistema Internacional mide el flujo luminoso?","Lumen","Lux","Candela","Vatio"],
+ ["3","Videojuegos","¿Cómo se llama la ciudad flotante de BioShock Infinite?","Columbia","Rapture","Dunwall","Midgar"],
+ ["3","Naturaleza","¿Qué nombre reciben las plantas del género Salix?","Sauces","Bojes","Tejos","Acebos"],
+ ["4","Gastronomía","¿Qué azúcar está unido a la glucosa en una molécula de maltosa?","Otra glucosa","Fructosa","Galactosa","Ribosa"],
+ ["4","Ciencia","¿Qué mineral ocupa el número 7 en la escala de Mohs?","Cuarzo","Ortoclasa","Topacio","Corindón"],
+ ["4","Música","¿Quién compuso la Turangalîla-Symphonie?","Olivier Messiaen","Pierre Boulez","Maurice Ravel","Darius Milhaud"],
+ ["4","Geografía","¿En qué país desemboca el río Neretva en el mar Adriático?","Croacia","Bosnia y Herzegovina","Montenegro","Albania"],
+ ["4","Videojuegos","¿Qué compositor firmó la banda sonora original de Fez?","Disasterpeace","C418","Danny Baranowsky","Austin Wintory"],
+ ["4","Literatura","¿Quién escribió la novela La vida, instrucciones de uso?","Georges Perec","Raymond Queneau","Italo Calvino","Alain Robbe-Grillet"]
+];
+for(const [index,[level,category,prompt,...options]] of newTriviaRows.entries()){
+ const question={id:'official-trivia-'+index,difficulty:newTriviaLevels[level],category,prompt,mode:'choice',options,correct:0,seconds:level>=4?30:level===3?25:20};
+ const key=expansionKey(question);
+ if(existingExpansionKeys.has(key))continue;
+ existingExpansionKeys.add(key);
+ bank.push(illustrate(question));
+}
