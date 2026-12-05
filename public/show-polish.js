@@ -15,7 +15,8 @@ export function showPlaylist(questions,kind,pace,seed=''){
  if(pace==='quick')return [...warm.slice(0,2),...groups.map(x=>x[0]),...steal.slice(0,1),...final];
  return [...warm,...groups.flat(),...steal,...final];
 }
-export function nextAlarm(room){return room.phase==='question'?room.deadline:room.phase==='reveal'&&room.autoAdvance?Math.max(room.revealUntil||0,room.autoHoldUntil||0):room.expires;}
+const AUTO_ADVANCE_PAUSE_MS=2000;
+export function nextAlarm(room){return room.phase==='question'?room.deadline:room.phase==='reveal'&&room.autoAdvance?Math.max((room.revealUntil||0)+AUTO_ADVANCE_PAUSE_MS,room.autoHoldUntil||0):room.expires;}
 export function staleRoomAction(room,data){return data.matchId!==undefined&&data.matchId!==room.matchId||data.roundIndex!==undefined&&data.roundIndex!==room.index;}
 
 export function roundHighlight(players,answers,index,previousRanks={}){
