@@ -9,7 +9,7 @@ const groups=[
  ['sport','#ffcc83',/deporte|voleibol|futbol|champions league/,'M8 3h8v6a4 4 0 0 1-8 0zM8 5H3v2a5 5 0 0 0 5 5M16 5h5v2a5 5 0 0 1-5 5M12 13v5M7 21h10M9 18h6'],
  ['nature','#aee68d',/naturaleza/,'M4 20C4 6 10 3 21 3c0 11-4 17-14 17M4 20l12-12M10 14v-4M13 11h4'],
  ['history','#d9ac7b',/historia/,'M3 8l9-5 9 5zM5 10h14M7 10v8M12 10v8M17 10v8M4 18h16v3H4z'],
- ['gaming','#c1b2ff',/videojuego|pokemon|digimon/,'M7 7h10q3 0 4 4l1 5q0 5-4 3l-4-4h-4l-4 4q-4 2-4-3l1-5q1-4 4-4M7 10v6M4 13h6M16 11h.1M19 14h.1'],
+ ['gaming','#c1b2ff',/videojuego|pokemon|digimon|league of legends/,'M7 7h10q3 0 4 4l1 5q0 5-4 3l-4-4h-4l-4 4q-4 2-4-3l1-5q1-4 4-4M7 10v6M4 13h6M16 11h.1M19 14h.1'],
  ['food','#ffc7a3',/gastronomia/,'M4 3v7q0 3 3 3t3-3V3M7 3v18M18 3q-4 2-4 9h4v9M18 3v9'],
  ['arts','#ffc3e7',/arte|creatividad/,'M20 13c3-7-7-12-13-7-7 5-3 15 4 15 3 0 3-2 2-4-1-2 1-3 3-2 2 1 3 0 4-2zM8 9h.1M12 7h.1M6 14h.1M17 10h.1'],
  ['social','#ffb8a0',/amigos|curiosidades/,'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 11a3 3 0 1 0 0-6M2 21v-3q0-4 6-4t6 4v3M16 14q6 0 6 5v2'],

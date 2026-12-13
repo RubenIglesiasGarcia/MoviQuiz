@@ -10,8 +10,8 @@ const user={id:'tester',guest:true};
 const env={DB:null};
 
 test('built-in packs have distinct IDs and playable content at their supported difficulties',()=>{
- assert.equal(officialPacks.length,9);
- assert.equal(new Set(officialPacks.map(p=>p.id)).size,9);
+ assert.ok(officialPacks.length>=11);
+ assert.equal(new Set(officialPacks.map(p=>p.id)).size,officialPacks.length);
  assert.ok(officialPacks.reduce((n,p)=>n+p.count,0)>=300);
  for(const meta of officialPacks){
   assert.match(meta.id,/^[a-f0-9]{24}$/);
@@ -38,9 +38,12 @@ test('built-in packs have distinct IDs and playable content at their supported d
 });
 
 test('official packs can be combined without D1 reads',async()=>{
- const source=await loadPackSelection(env,user,{standard:false,categories:null,packIds:officialPacks.map(p=>p.id)});
- assert.equal(source.questions.length,officialPacks.reduce((n,p)=>n+p.count,0));
- assert.equal(source.standard,false);
+ for(let offset=0;offset<officialPacks.length;offset+=10){
+  const batch=officialPacks.slice(offset,offset+10);
+  const source=await loadPackSelection(env,user,{standard:false,categories:null,packIds:batch.map(p=>p.id)});
+  assert.equal(source.questions.length,batch.reduce((n,p)=>n+p.count,0));
+  assert.equal(source.standard,false);
+ }
 });
 
 test('lookup exposes only correct pack metadata and rejects editing official packs',async()=>{
