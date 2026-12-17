@@ -1,5 +1,6 @@
 import {arcadeAward} from '../public/arcade-balance.js';
 import {normalizeLook,humanLook} from '../public/contestant-looks.js';
+import {studioBody,studioFace} from './studio-player.js';
 import {studioHead,speciesHead} from './contestant-models.js';
 import {streakInfo} from '../public/streak.js';
 import * as THREE from 'three';
@@ -8,7 +9,7 @@ import {decorateArena as decorateFreeArena,impactParticles} from './arena-art.js
 import {arenaTheme,arenaImpact,arenaCameraScale} from '../public/arena-direction.js';
 import {createGalgos,animateGalgos} from './galgos.js';
 import {createSonny,animateSonny} from './sonny.js';
-import {buildContestantBody,buildPhotoMask,wardrobeSet,optimizeContestantBody} from './avatar-studio.js';
+import {buildContestantBody,buildPhotoMask,wardrobeSet,optimizeContestantBody,batchStaticParts} from './avatar-studio.js';
 import {showScene,broadcastShot} from '../public/show-direction.js';
 import {reactions,liveReaction} from '../public/social-reactions.js';
 import {stagePlayers,stageSlot} from '../public/scoreboard.js';
@@ -25,8 +26,14 @@ const mat=(color,roughness=.62)=>new THREE.MeshStandardMaterial({color,roughness
 function mesh(parent,g,m,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o;}
 function ball(parent,m,x,y,z,sx,sy,sz){const o=mesh(parent,new THREE.SphereGeometry(1,24,16),m,x,y,z);o.scale.set(sx,sy,sz);return o;}
 function cone(parent,m,x,y,z,r,height){return mesh(parent,new THREE.ConeGeometry(r,height,24),m,x,y,z);}
-function createAvatar(a={},sports=false){const matt=sports&&a.sportsLegend==='matt';if(a.presenter===true)return a.hostType==='dogs'?createGalgos():createSonny();const look=normalizeLook(a.look),human=humanLook(look),root=new THREE.Group(),skin=mat(human?(matt?0xa35d37:0xeeb57d):({cat:0xe1ad64,dog:0xc29873,crow:0x3a485d,robot:0x89abb6})[look]),dark=mat(0x25243b),white=mat(0xffffff),shirt=mat(colors[a.shirt]||colors.violet),hair=mat(matt?0x211c1a:0x493044),gold=mat(0xf8d64d,.4);const torso=new THREE.Group();root.add(torso);const arms=[],legs=[];buildContestantBody({root,torso,skin,dark,white,shirt,gold,arms,legs},{...a,look});
- const head=new THREE.Group();head.position.y=1.98;head.scale.set(1.055,1.04,1.035);root.add(head);let facialFeatures=[],eyes=[],brows=[],mouth;if(human){if(look==='classic')sculptedHead(head,skin);else studioHead(head,skin);for(const s of [-1,1])ball(head,skin,s*.53,-.02,0,.115,.15,.1);if(!matt)ball(head,hair,0,.38,-.11,.55,.27,.43);
+function createAvatar(a={},sports=false){const matt=sports&&a.sportsLegend==='matt';if(a.presenter===true)return a.hostType==='dogs'?createGalgos():createSonny();const look=normalizeLook(a.look),human=humanLook(look),root=new THREE.Group(),skin=mat(human?(matt?0xa35d37:0xeeb57d):({cat:0xe1ad64,dog:0xc29873,crow:0x3a485d,robot:0x89abb6})[look]),dark=mat(0x25243b),white=mat(0xffffff),shirt=mat(colors[a.shirt]||colors.violet),hair=mat(matt?0x211c1a:0x493044),gold=mat(0xf8d64d,.4);const torso=new THREE.Group();root.add(torso);const arms=[],legs=[];const studio=look==="studio"&&!matt;
+ const body={root,torso,skin,dark,white,shirt,gold,arms,legs};
+ if(studio)studioBody(body,batchStaticParts);
+ else buildContestantBody(body,{...a,look});
+ const head=new THREE.Group();head.position.y=1.98;head.scale.set(1.055,1.04,1.035);root.add(head);let facialFeatures=[],eyes=[],brows=[],mouth;if(studio){
+   head.userData.studio=true;
+   ({facialFeatures,eyes,brows,mouth}=studioFace(head,skin,hair,dark,white,a.hat||'none',a.photo,batchStaticParts));
+ }else if(human){if(look==="classic")sculptedHead(head,skin);else studioHead(head,skin);for(const s of [-1,1])ball(head,skin,s*.53,-.02,0,.115,.15,.1);if(!matt)ball(head,hair,0,.38,-.11,.55,.27,.43);
  for(const s of [-1,1]){const eye=ball(head,white,s*.2,.08,.425,.13,matt?.085:.15,.09),pupil=ball(head,dark,s*.2,.08,.49,.068,matt?.061:.085,.05),glint=ball(head,white,s*.2-.018,.11,.535,.018,.022,.012);eyes.push([eye,matt?.085:.15],[pupil,matt?.061:.085],[glint,.022]);facialFeatures.push(eye,pupil,glint);if(!matt)facialFeatures.push(ball(head,mat(0xe9897d),s*.34,-.14,.41,.10,.055,.035));}mouth=ball(head,dark,0,-.22,.45,.12,.042,.032);facialFeatures.push(mouth);for(const s of [-1,1]){const brow=ball(head,hair,s*.20,matt?.205:.265,.455,matt?.172:.13,matt?.048:.028,.033);brow.rotation.z=s*(matt?.26:.09);facialFeatures.push(brow);brows.push(brow);}}else{({facialFeatures,eyes,brows,mouth}=speciesHead(head,look,dark,white));}
  const hat=new THREE.Group();hat.position.y=look==='cat'||look==='robot'?.68:.47;head.add(hat);const h=a.hat||'none';
  if(h==='scout'){const green=mat(0x739d55);ball(hat,green,0,.08,0,.62,.27,.54);mesh(hat,new THREE.CylinderGeometry(.66,.66,.07,32),mat(0x446743),0,-.02,0);const feather=ball(hat,mat(0xffbc55),.43,.35,0,.09,.28,.06);feather.rotation.z=-.45;}
@@ -34,7 +41,7 @@ function createAvatar(a={},sports=false){const matt=sports&&a.sportsLegend==='ma
  if(h==='space'){const helmet=mesh(hat,new THREE.TorusGeometry(.59,.065,12,40),mat(0xd5e4f6),0,-.37,.2);helmet.scale.y=1.05;ball(hat,mat(0x65b6ff),0,.16,0,.38,.12,.3);}
  if(h==='crown'||h==='star'){mesh(hat,new THREE.CylinderGeometry(.48,.48,.16,24),gold,0,.09,0);for(let i=0;i<5;i++){const t=i*Math.PI*2/5;cone(hat,gold,Math.cos(t)*.38,.24,Math.sin(t)*.38,.14,.27);}if(h==='star')ball(hat,white,0,.43,0,.12,.12,.12);}
  if(['cat','fox','dragon'].includes(h)){const c=mat(h==='fox'?0xf39b4b:h==='dragon'?0x67b990:0xb49cff);for(const s of [-1,1]){const e=cone(hat,c,s*.37,.20,0,.22,.43);e.rotation.z=-s*.22;const inner=cone(hat,mat(0xffd0d0),s*.37,.19,.10,.095,.23);inner.rotation.z=-s*.22;}if(h==='dragon')for(let i=0;i<3;i++)cone(hat,gold,0,.19,-i*.18,.12,.28);}
- const details=human?enrichAvatar({root,torso,head,arms,legs,skin,dark,white,hair,shirt,gold,facialFeatures,eyes,mouth},a):{};if(matt){for(const [eye,y] of eyes){if(eye.material?.color?.getHex()===0x59495d){eye.material.color.setHex(0x231e1b);eye.scale.y=.055;} }for(const side of [-1,1]){const cheek=ball(head,hair,side*.18,-.265,.405,.071,.165,.058);cheek.rotation.z=side*-.30;const moustache=ball(head,hair,side*.085,-.153,.488,.118,.043,.039);moustache.rotation.z=side*-.33;const jaw=ball(head,hair,side*.09,-.409,.34,.12,.12,.09);jaw.rotation.z=side*.19;}ball(head,hair,0,-.415,.365,.13,.142,.085);mouth.scale.y=.021;if(details.lip)details.lip.visible=false;head.userData.sportsLegend='matt';}optimizeContestantBody(torso,arms,legs);if(a.photo&&human&&!matt)buildPhotoMask(head,a,facialFeatures);return {root,head,arms,legs,mouth,eyes,brows,...details,personality:a.personality||'balanced'};}
+ const details=human&&!studio?enrichAvatar({root,torso,head,arms,legs,skin,dark,white,hair,shirt,gold,facialFeatures,eyes,mouth},a):{facialFeatures};if(matt){for(const [eye,y] of eyes){if(eye.material?.color?.getHex()===0x59495d){eye.material.color.setHex(0x231e1b);eye.scale.y=.055;} }for(const side of [-1,1]){const cheek=ball(head,hair,side*.18,-.265,.405,.071,.165,.058);cheek.rotation.z=side*-.30;const moustache=ball(head,hair,side*.085,-.153,.488,.118,.043,.039);moustache.rotation.z=side*-.33;const jaw=ball(head,hair,side*.09,-.409,.34,.12,.12,.09);jaw.rotation.z=side*.19;}ball(head,hair,0,-.415,.365,.13,.142,.085);mouth.scale.y=.021;if(details.lip)details.lip.visible=false;head.userData.sportsLegend='matt';}optimizeContestantBody(torso,arms,legs);if(a.photo&&human&&!matt)buildPhotoMask(head,a,facialFeatures);return {root,head,arms,legs,mouth,eyes,brows,...details,personality:a.personality||'balanced'};}
 function disposeCharacterTree(tree){const gs=new Set(),ms=new Set(),ts=new Set();tree.traverse(o=>{if(o.geometry)gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){ms.add(m);if(m.map)ts.add(m.map);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());}
 function cleanup(entry){cancelAnimationFrame(entry.frame);entry.observer?.disconnect();entry.model.head.userData.disposed=true;disposeCharacterTree(entry.scene);entry.renderer.dispose();entry.renderer.forceContextLoss();entry.host.classList.remove('has-3d');entry.canvas.remove();active.delete(entry.host);}
 export function rotateWardrobe(host,delta=0){const e=active.get(host);if(!e)return;e.rotation=delta===0?0:e.rotation+delta;e.manual=true;}
@@ -107,9 +114,16 @@ function poseAvatar(model,kind,t,motion=true,rotation=0){
  arms[0].rotation.set(p[7],0,-.22+p[8]);arms[1].rotation.set(p[9],0,.22+p[10]);
  legs?.forEach((l,i)=>l.rotation.set(p[11+i]||0,0,0));
  const blink=motion?Math.pow(Math.max(0,Math.cos((t+root.id*.37)*1.47)),80):0;
+ if(head.userData.studio){
+   const curl=Math.min(1,Math.max(0,Math.abs(p[7])+Math.abs(p[9])-.65));
+   for(const arm of arms){
+     const fingers=arm.getObjectByName('fingers');
+     fingers.rotation.z=-Math.sign(arm.position.x)*(.18+.82*curl);
+   }
+ }
  for(const [eye,y] of model.eyes||[])eye.scale.y=y*(1-.93*blink);
  // The photo is not altered. Only native cartoon facial features respond to the emote.
- if(model.brows?.length&&model.mouth?.visible){const happy=['bounce','disco','fistpump','spin','champion','doublejump','robot','giggle'].includes(kind),sad=['facepalm','slump','dramatic','rage','sleepy','shrug'].includes(kind);const amount=motion?Math.min(1,Math.max(0,t*5)):1;for(let i=0;i<2;i++){const side=i===0?-1:1;model.brows[i].rotation.z=side*(.09+(sad?-.22:happy?.13:0)*amount);model.brows[i].position.y=.265+(happy?.045:sad?-.028:0)*amount;}model.mouth.scale.set(.12+(happy?.03:0)*amount,.042+(happy?.045:sad?.016:0)*amount,.032);}
+ if(model.brows?.length&&model.mouth?.visible){const happy=['bounce','disco','fistpump','spin','champion','doublejump','robot','giggle'].includes(kind),sad=['facepalm','slump','dramatic','rage','sleepy','shrug'].includes(kind);const amount=motion?Math.min(1,Math.max(0,t*5)):1;for(let i=0;i<2;i++){const side=i===0?-1:1;model.brows[i].rotation.z=side*(.09+(sad?-.22:happy?.13:0)*amount);model.brows[i].position.y=(model.head.userData.studio?.224:.265)+(happy?.045:sad?-.028:0)*amount;}model.mouth.scale.set(.12+(happy?.03:0)*amount,(model.head.userData.studio?.023:.042)+(happy?.045:sad?.016:0)*amount,.032);}
 }
 
 function decorateArena(scene,theme,trim,gold){if(theme==='space'){const starMat=new THREE.MeshBasicMaterial({color:0xfff3c9});const starGeometry=new THREE.SphereGeometry(.045,6,5);for(let i=0;i<48;i++){const a=i*2.399963,rad=8+(i%4)*1.2;mesh(scene,starGeometry,starMat,Math.sin(a)*rad,2.2+(i%9)*.65,-6-Math.abs(Math.cos(a))*5);}const planet=ball(scene,mat(0x8199ff,.45),4.9,5,-9,1.2,1.2,1.2);const ring=mesh(scene,new THREE.TorusGeometry(1.65,.10,8,48),new THREE.MeshBasicMaterial({color:0xffb9dd}),4.9,5,-9);ring.rotation.x=1.05;ring.rotation.z=.32;}else if(theme==='tropical'){const leaf=mat(0x54b86e),trunk=mat(0xa77542);for(const x of [-6,6]){mesh(scene,new THREE.CylinderGeometry(.15,.25,3,12),trunk,x,1.5,-3);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const l=ball(scene,leaf,x+Math.cos(a)*.7,3.15,-3+Math.sin(a)*.7,.25,.11,1.2);l.rotation.y=Math.PI/2-a;l.rotation.x=.24;}}}else if(theme==='retro'){const pink=new THREE.MeshBasicMaterial({color:0xff68c6}),cyan=new THREE.MeshBasicMaterial({color:0x55c8ff});for(let i=0;i<9;i++){mesh(scene,new THREE.BoxGeometry(13,.035,.045),i%2?pink:cyan,0,.01,-5+i*1.1);mesh(scene,new THREE.BoxGeometry(.045,.035,10),i%2?cyan:pink,-5.6+i*1.4,.01,-.5);}for(const x of [-5,5]){mesh(scene,new THREE.BoxGeometry(.9,2.1,.9),trim,x,1.05,-4);mesh(scene,new THREE.BoxGeometry(.65,.65,.06),pink,x,1.55,-3.52);}}else{for(const x of [-5.8,5.8]){const star=mesh(scene,new THREE.OctahedronGeometry(.36),gold,x,2.8,-4);star.rotation.z=.4;}}}
